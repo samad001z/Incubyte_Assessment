@@ -23,15 +23,22 @@ export function EventsPage() {
   const [categories, setCategories] = useState<string[]>([]);
 
   function loadEvents() {
+    let stale = false;
     setError('');
     api<EventInfo[]>(query ? `/events/search?${query}` : '/events').then(
       (found) => {
-        setEvents(found.sort((a, b) => a.date.localeCompare(b.date)));
         // Only the full list knows every category.
         if (!query) setCategories([...new Set(found.map((event) => event.category))].sort());
+        if (!stale) setEvents(found.sort((a, b) => a.date.localeCompare(b.date)));
       },
-      (failure: Error) => setError(failure.message),
+      (failure: Error) => {
+        if (!stale) setError(failure.message);
+      },
     );
+    // Runs when the search changes, so a slow older response cannot replace newer results.
+    return () => {
+      stale = true;
+    };
   }
 
   useEffect(loadEvents, [query]);
