@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminPage } from './AdminPage';
 
@@ -55,5 +56,17 @@ describe('AdminPage', () => {
 
     expect(await screen.findByText('No upcoming events')).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  it('should show the API error and load again when the admin retries', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: 'Internal server error' }, { status: 500 }));
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    render(<AdminPage />);
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Internal server error');
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('rowheader', { name: 'Jazz Night' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
