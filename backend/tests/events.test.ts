@@ -266,4 +266,13 @@ describe('Events: DELETE /api/events/:id (admin only)', () => {
 
     expect(await db.event.findMany()).toEqual([other]);
   });
+
+  it('should return 404 when deleting a non-existent event', async () => {
+    const token = await createAdminToken();
+    const missingId = 1;
+
+    const response = await deleteEvent(token, missingId).expect(404);
+
+    expect(response.body).toEqual({ error: 'Event not found' });
+  });
 });
