@@ -47,4 +47,13 @@ describe('AdminPage', () => {
     within(rows[0]).getByRole('cell', { name: '12' });
     expect(fetchMock.mock.lastCall![0]).toBe('/api/events');
   });
+
+  it('should say so when there are no upcoming events', async () => {
+    fetchMock.mockResolvedValue(Response.json([]));
+
+    render(<AdminPage />);
+
+    expect(await screen.findByText('No upcoming events')).toBeTruthy();
+    expect(screen.queryByRole('table')).toBeNull();
+  });
 });
