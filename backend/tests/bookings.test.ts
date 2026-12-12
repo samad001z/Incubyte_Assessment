@@ -137,4 +137,18 @@ describe('Bookings: GET /api/bookings/me', () => {
       },
     ]);
   });
+
+  it('should not return bookings made by other users', async () => {
+    const { token, event } = await setupBooking();
+    const otherToken = await createUserToken();
+    const { body: own } = await bookTickets(token, event.id, 1).expect(201);
+    await bookTickets(otherToken, event.id, 2).expect(201);
+
+    const response = await request(app)
+      .get('/api/bookings/me')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(response.body.map((booking: { id: number }) => booking.id)).toEqual([own.id]);
+  });
 });
