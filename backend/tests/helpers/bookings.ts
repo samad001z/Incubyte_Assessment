@@ -1,5 +1,14 @@
+import request from 'supertest';
+import app from '../../src/app';
 import { createTestUser } from './auth';
 import { createTestEvent, eventFixture } from './events';
+
+export function bookTickets(token: string, eventId: number, tickets: number) {
+  return request(app)
+    .post(`/api/events/${eventId}/book`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ tickets });
+}
 
 export function createBookingEvent(ticketPrice = 49.95) {
   return createTestEvent({

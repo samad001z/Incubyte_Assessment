@@ -9,20 +9,25 @@ function calculateTotalPrice(ticketPrice: number, tickets: number) {
   return new Prisma.Decimal(ticketPrice).times(tickets).toDecimalPlaces(PRICE_DECIMAL_PLACES);
 }
 
+async function getBookableEvent(tx: Prisma.TransactionClient, eventId: number) {
+  const event = await tx.event.findUnique({
+    where: { id: eventId },
+    select: { ticketPrice: true, date: true },
+  });
+  if (!event) {
+    throw new AppError(404, 'Event not found');
+  }
+  if (event.date < new Date()) {
+    throw new AppError(400, 'Cannot book tickets for a past event');
+  }
+  return event;
+}
+
 export function createBooking(userId: number, eventId: number, tickets: number) {
   validateTicketCount(tickets);
 
   return db.$transaction(async (tx) => {
-    const event = await tx.event.findUnique({
-      where: { id: eventId },
-      select: { ticketPrice: true, date: true },
-    });
-    if (!event) {
-      throw new AppError(404, 'Event not found');
-    }
-    if (event.date < new Date()) {
-      throw new AppError(400, 'Cannot book tickets for a past event');
-    }
+    const event = await getBookableEvent(tx, eventId);
 
     const { count } = await tx.event.updateMany({
       where: { id: eventId, seatsAvailable: { gte: tickets } },

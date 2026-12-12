@@ -2,14 +2,8 @@ import request from 'supertest';
 import app from '../src/app';
 import { db } from './database';
 import { createUserToken } from './helpers/auth';
-import { createBookingEvent, setupBooking } from './helpers/bookings';
-
-function bookTickets(token: string, eventId: number, tickets: number) {
-  return request(app)
-    .post(`/api/events/${eventId}/book`)
-    .set('Authorization', `Bearer ${token}`)
-    .send({ tickets });
-}
+import { bookTickets, createBookingEvent, setupBooking } from './helpers/bookings';
+import { getAvailableSeats } from './helpers/events';
 
 describe('Bookings: POST /api/events/:id/book', () => {
   it('should require a token to book tickets', async () => {
@@ -28,7 +22,7 @@ describe('Bookings: POST /api/events/:id/book', () => {
     const response = await bookTickets(token, event.id, 2).expect(201);
 
     expect(response.body).toMatchObject({ id: expect.any(Number), eventId: event.id, tickets: 2 });
-    const updated = await db.event.findUniqueOrThrow({ where: { id: event.id } });
+    const updated = await getAvailableSeats(event.id);
     expect(updated.seatsAvailable).toBe(event.seatsAvailable - 2);
   });
 
@@ -87,7 +81,7 @@ describe('Bookings: POST /api/events/:id/book', () => {
 
     await bookTickets(token, event.id, event.seatsAvailable + 1).expect(400);
 
-    const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
+    const saved = await getAvailableSeats(event.id);
     expect(saved.seatsAvailable).toBe(event.seatsAvailable);
   });
 
@@ -102,7 +96,7 @@ describe('Bookings: POST /api/events/:id/book', () => {
 
     expect(response.body.error).toMatch(/\S/);
     expect(await db.booking.count()).toBe(0);
-    const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
+    const saved = await getAvailableSeats(event.id);
     expect(saved.seatsAvailable).toBe(event.seatsAvailable);
   });
 

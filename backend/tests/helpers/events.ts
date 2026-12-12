@@ -22,3 +22,10 @@ export function eventFixture(name: string, days: number) {
 export function createTestEvent(data: EventDetails = eventFixture('Jazz Night', 7)) {
   return db.event.create({ data });
 }
+
+export function getAvailableSeats(eventId: number) {
+  return db.event.findUniqueOrThrow({
+    where: { id: eventId },
+    select: { seatsAvailable: true },
+  });
+}

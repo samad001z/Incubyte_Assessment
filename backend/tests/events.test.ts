@@ -4,7 +4,8 @@ import app from '../src/app';
 import type { EventDetails } from '../src/validators/event.validator';
 import { db } from './database';
 import { createAdminToken, createToken, createUserToken } from './helpers/auth';
-import { createTestEvent, daysFromNow, eventFixture } from './helpers/events';
+import { bookTickets } from './helpers/bookings';
+import { createTestEvent, daysFromNow, eventFixture, getAvailableSeats } from './helpers/events';
 
 function fetchEvents(token: string) {
   return request(app).get('/api/events').set('Authorization', `Bearer ${token}`);
@@ -337,11 +338,7 @@ describe('Events: DELETE /api/events/:id (admin only)', () => {
     const customerToken = await createUserToken();
     const event = await createTestEvent();
     for (const tickets of [1, 2]) {
-      await request(app)
-        .post(`/api/events/${event.id}/book`)
-        .set('Authorization', `Bearer ${customerToken}`)
-        .send({ tickets })
-        .expect(201);
+      await bookTickets(customerToken, event.id, tickets).expect(201);
     }
     const loadEvent = () => db.event.findUniqueOrThrow({
       where: { id: event.id },
@@ -376,7 +373,7 @@ describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
     const response = await addSeats(token, event.id, seats).expect(400);
 
     expect(response.body.error).toMatch(/\S/);
-    const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
+    const saved = await getAvailableSeats(event.id);
     expect(saved.seatsAvailable).toBe(event.seatsAvailable);
   });
 
@@ -387,7 +384,7 @@ describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
     const response = await addSeats(token, event.id, 50).expect(403);
 
     expect(response.body.error).toMatch(/\S/);
-    const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
+    const saved = await getAvailableSeats(event.id);
     expect(saved.seatsAvailable).toBe(event.seatsAvailable);
   });
 
