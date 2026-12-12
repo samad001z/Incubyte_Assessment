@@ -117,6 +117,23 @@ describe('Events: POST /api/events (admin only)', () => {
     expect(await db.event.count()).toBe(0);
   });
 
+  it.each(['name', 'venue', 'category', 'date', 'ticketPrice', 'seatsAvailable'])(
+    'should reject creating an event without %s',
+    async (field) => {
+      const token = await createAdminToken();
+      const event = { ...concertDetails(), eventCode: 'JAZZ-007' };
+
+      const response = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ ...event, [field]: undefined })
+        .expect(400);
+
+      expect(response.body.error).toMatch(/\S/);
+      expect(await db.event.count()).toBe(0);
+    },
+  );
+
   it('should allow admin to add a new event with a unique event code', async () => {
     const token = await createAdminToken();
     const event = { ...eventFixture('Jazz Night', 1), eventCode: 'JAZZ-001' };
