@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { AuthLayout } from '../components/AuthLayout';
 import { Field } from '../components/Field';
 import { api } from '../lib/api';
@@ -33,6 +33,14 @@ export function LoginPage() {
       pending={pending}
       error={error}
       onSubmit={handleSubmit}
+      footer={
+        <>
+          New here?{' '}
+          <Link to="/signup" className="text-lamp underline underline-offset-4">
+            Create an account
+          </Link>
+        </>
+      }
     >
       <Field label="Email" name="email" type="email" autoComplete="email" required />
       <Field label="Password" name="password" type="password" autoComplete="current-password" required />

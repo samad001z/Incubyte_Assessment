@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import { AuthLayout } from '../components/AuthLayout';
+import { Field } from '../components/Field';
 import { api } from '../lib/api';
 
 export function SignUpPage() {
@@ -24,15 +26,26 @@ export function SignUpPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor="name">Name</label>
-      <input id="name" name="name" />
-      <label htmlFor="email">Email</label>
-      <input id="email" name="email" type="email" />
-      <label htmlFor="password">Password</label>
-      <input id="password" name="password" type="password" />
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={pending}>Create account</button>
-    </form>
+    <AuthLayout
+      title="Get on the list"
+      intro="Create an account to book your first ticket."
+      submitLabel="Create account"
+      pendingLabel="Creating account"
+      pending={pending}
+      error={error}
+      onSubmit={handleSubmit}
+      footer={
+        <>
+          Already have an account?{' '}
+          <Link to="/login" className="text-lamp underline underline-offset-4">
+            Log in
+          </Link>
+        </>
+      }
+    >
+      <Field label="Name" name="name" autoComplete="name" required />
+      <Field label="Email" name="email" type="email" autoComplete="email" required />
+      <Field label="Password" name="password" type="password" autoComplete="new-password" required />
+    </AuthLayout>
   );
 }

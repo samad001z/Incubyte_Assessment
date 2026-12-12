@@ -10,6 +10,7 @@ type AuthLayoutProps = {
   error: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
   children: ReactNode;
+  footer: ReactNode;
 };
 
 export function AuthLayout({
@@ -21,6 +22,7 @@ export function AuthLayout({
   error,
   onSubmit,
   children,
+  footer,
 }: AuthLayoutProps) {
   return (
     <main className="grid min-h-dvh grid-rows-[38dvh_1fr] md:grid-cols-[minmax(23rem,2fr)_3fr] md:grid-rows-1">
@@ -30,7 +32,7 @@ export function AuthLayout({
         <p className="font-poster text-3xl uppercase">Matinee Row</p>
 
         <div className="mt-8 w-full max-w-sm md:my-auto md:pt-8">
-          <h1 className="font-poster text-7xl leading-[0.9] text-balance uppercase lg:text-8xl">{title}</h1>
+          <h1 className="font-poster text-7xl leading-[0.9] text-balance uppercase lg:tall:text-8xl">{title}</h1>
           <p className="mt-4 text-pretty text-dust">{intro}</p>
 
           <form onSubmit={onSubmit} className="mt-8 grid gap-5">
@@ -45,6 +47,8 @@ export function AuthLayout({
               {pending ? pendingLabel : submitLabel}
             </button>
           </form>
+
+          <p className="mt-6 text-sm text-dust">{footer}</p>
         </div>
       </div>
     </main>
