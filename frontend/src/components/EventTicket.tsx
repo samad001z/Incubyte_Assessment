@@ -12,7 +12,7 @@ export type EventInfo = {
   seatsAvailable: number;
 };
 
-const price = new Intl.NumberFormat('en-IN', {
+export const price = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
   trailingZeroDisplay: 'stripIfInteger',
