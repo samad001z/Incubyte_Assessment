@@ -4,7 +4,6 @@
 
 describe('Event Ticket Booking System', () => {
   describe('Events: GET /api/events', () => {
-    it.todo('should reject fetching events without a token');
     it.todo('should return a list of all upcoming events');
     it.todo('should not return events that have already passed');
   });
