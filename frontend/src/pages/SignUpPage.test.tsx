@@ -40,4 +40,18 @@ describe('SignUpPage', () => {
 
     expect((await screen.findByRole('alert')).textContent).toBe('Email already in use');
   });
+
+  it('should create the account, log in, store the token and go to the home page', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ id: 1 }, { status: 201 }));
+    fetchMock.mockResolvedValueOnce(Response.json({ token: 'abc.def.ghi' }));
+
+    await submitSignUp();
+
+    await screen.findByRole('heading', { name: 'Home' });
+    expect(localStorage.getItem('token')).toBe('abc.def.ghi');
+    expect(fetchMock.mock.calls.map(([url, init]) => [url, init?.body])).toEqual([
+      ['/api/auth/register', '{"name":"Asha Menon","email":"asha@example.com","password":"front-row-7"}'],
+      ['/api/auth/login', '{"email":"asha@example.com","password":"front-row-7"}'],
+    ]);
+  });
 });
