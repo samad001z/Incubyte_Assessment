@@ -275,4 +275,14 @@ describe('Events: DELETE /api/events/:id (admin only)', () => {
 
     expect(response.body).toEqual({ error: 'Event not found' });
   });
+
+  it('should block a non-admin user from deleting an event', async () => {
+    const token = await createUserToken();
+    const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+
+    const response = await deleteEvent(token, event.id).expect(403);
+
+    expect(response.body.error).toMatch(/\S/);
+    expect(await db.event.findUnique({ where: { id: event.id } })).toEqual(event);
+  });
 });

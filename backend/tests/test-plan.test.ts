@@ -11,10 +11,6 @@ describe('Event Ticket Booking System', () => {
     it.todo('should filter events by price range');
   });
 
-  describe('Events: DELETE /api/events/:id (admin only)', () => {
-    it.todo('should block a non-admin user from deleting an event');
-  });
-
   describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
     it.todo('should allow admin to add seats to an event');
     it.todo('should reject adding zero or negative seats');
