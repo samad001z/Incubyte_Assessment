@@ -34,10 +34,16 @@ export function listUserBookings(userId: number) {
 export function cancelBooking(userId: number, id: number) {
   return db.$transaction(async (tx) => {
     const booking = await tx.booking.findUniqueOrThrow({ where: { id, userId } });
-    await tx.booking.updateMany({
+    const { count } = await tx.booking.updateMany({
       where: { id, status: 'CONFIRMED' },
       data: { status: 'CANCELLED' },
     });
+    if (count === 1) {
+      await tx.event.update({
+        where: { id: booking.eventId },
+        data: { seatsAvailable: { increment: booking.tickets } },
+      });
+    }
     return { ...booking, status: 'CANCELLED' };
   });
 }
