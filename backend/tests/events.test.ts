@@ -131,6 +131,27 @@ describe('Events: GET /api/events', () => {
   });
 });
 
+describe('Events: GET /api/events/search', () => {
+  it('should search events by name', async () => {
+    const token = await createUserToken();
+    const first = await createTestEvent(eventFixture('Jazz Night', 7));
+    const second = await createTestEvent(eventFixture('Sunday Jazz', 14));
+    await createTestEvent(eventFixture('Comedy Night', 7));
+
+    const response = await request(app)
+      .get('/api/events/search')
+      .set('Authorization', `Bearer ${token}`)
+      .query({ name: 'Jazz' })
+      .expect(200);
+
+    expect(response.body).toHaveLength(2);
+    expect(response.body).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: first.id, name: first.name }),
+      expect.objectContaining({ id: second.id, name: second.name }),
+    ]));
+  });
+});
+
 describe('Events: POST /api/events (admin only)', () => {
   function concertDetails() {
     const { eventCode: _code, ...details } = eventFixture('Jazz Night', 7);
