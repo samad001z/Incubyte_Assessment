@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { AppError } from '../lib/AppError';
 import { db } from '../lib/prisma';
 import { validateTicketCount } from '../validators/booking.validator';
 
@@ -12,11 +13,18 @@ export function createBooking(userId: number, eventId: number, tickets: number) 
   validateTicketCount(tickets);
 
   return db.$transaction(async (tx) => {
-    const event = await tx.event.update({
-      where: { id: eventId, seatsAvailable: { gte: tickets } },
-      data: { seatsAvailable: { decrement: tickets } },
+    const event = await tx.event.findUniqueOrThrow({
+      where: { id: eventId },
       select: { ticketPrice: true },
     });
+    const { count } = await tx.event.updateMany({
+      where: { id: eventId, seatsAvailable: { gte: tickets } },
+      data: { seatsAvailable: { decrement: tickets } },
+    });
+    if (count === 0) {
+      throw new AppError(400, 'Not enough seats available');
+    }
+
     const totalPrice = calculateTotalPrice(event.ticketPrice, tickets);
     return tx.booking.create({
       data: { userId, eventId, tickets, totalPrice: totalPrice.toNumber(), bookedAt: new Date() },
