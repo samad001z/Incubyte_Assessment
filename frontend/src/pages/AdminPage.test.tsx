@@ -169,4 +169,22 @@ describe('AdminPage', () => {
       ticketPrice: 450,
     });
   });
+
+  it('should add seats to an event', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    render(<AdminPage />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add seats to Jazz Night' }));
+    await userEvent.type(screen.getByLabelText('Seats to add'), '20');
+    fetchMock.mockResolvedValueOnce(Response.json({ ...event, seatsAvailable: 32 }));
+    fetchMock.mockResolvedValueOnce(Response.json([{ ...event, seatsAvailable: 32 }]));
+    await userEvent.click(screen.getByRole('button', { name: 'Add seats' }));
+
+    expect(await screen.findByRole('cell', { name: '32' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const [url, options] = fetchMock.mock.calls[1];
+    expect(url).toBe('/api/events/1/add-seats');
+    expect(options!.method).toBe('POST');
+    expect(JSON.parse(options!.body as string)).toEqual({ seats: 20 });
+  });
 });
