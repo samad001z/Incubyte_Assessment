@@ -1,16 +1,16 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import type { EventInfo } from './EventTicket';
 import { Field } from './Field';
 
-/** The next minute in local time, in the format date inputs use. */
-function earliestStart() {
-  const now = new Date();
-  return new Date(now.getTime() + (1 - now.getTimezoneOffset()) * 60_000).toISOString().slice(0, 16);
+/** Local time in the format date inputs use. */
+function toInputValue(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-type EventFormDialogProps = { onSaved: () => void; onClose: () => void };
+type EventFormDialogProps = { event?: EventInfo; onSaved: () => void; onClose: () => void };
 
-export function EventFormDialog({ onSaved, onClose }: EventFormDialogProps) {
+export function EventFormDialog({ event, onSaved, onClose }: EventFormDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -19,19 +19,20 @@ export function EventFormDialog({ onSaved, onClose }: EventFormDialogProps) {
     if (!dialog.current!.open) dialog.current!.showModal();
   }, []);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const details = Object.fromEntries(new FormData(event.currentTarget));
+  async function handleSubmit(submission: FormEvent<HTMLFormElement>) {
+    submission.preventDefault();
+    const details = Object.fromEntries(new FormData(submission.currentTarget));
     setError('');
     setPending(true);
     try {
-      await api('/events', {
-        method: 'POST',
+      await api(event ? `/events/${event.id}` : '/events', {
+        method: event ? 'PUT' : 'POST',
         body: {
           ...details,
           date: new Date(details.date as string).toISOString(),
           ticketPrice: Number(details.ticketPrice),
-          seatsAvailable: Number(details.seatsAvailable),
+          // Left out when editing: the count may be stale by now and would overwrite new bookings.
+          seatsAvailable: event ? undefined : Number(details.seatsAvailable),
         },
       });
       onSaved();
@@ -50,19 +51,34 @@ export function EventFormDialog({ onSaved, onClose }: EventFormDialogProps) {
       className="m-auto w-[min(40rem,calc(100vw-2rem))] border border-rail bg-house p-6 text-lamp backdrop:bg-house/90 sm:p-8"
     >
       <h2 id="event-form-title" className="font-poster text-5xl leading-[0.92] uppercase">
-        Add an event
+        {event ? 'Edit event' : 'Add an event'}
       </h2>
       <form onSubmit={handleSubmit} className="mt-6 grid gap-5 sm:grid-cols-2">
-        <Field label="Name" name="name" required />
-        <Field label="Event code" name="eventCode" required />
-        <Field label="Venue" name="venue" required />
-        <Field label="Category" name="category" required />
+        <Field label="Name" name="name" defaultValue={event?.name} required />
+        <Field label="Event code" name="eventCode" defaultValue={event?.eventCode} required />
+        <Field label="Venue" name="venue" defaultValue={event?.venue} required />
+        <Field label="Category" name="category" defaultValue={event?.category} required />
         <div className="sm:col-span-2">
-          <Field label="Date and time" name="date" type="datetime-local" min={earliestStart()} required />
+          <Field
+            label="Date and time"
+            name="date"
+            type="datetime-local"
+            min={toInputValue(new Date(Date.now() + 60_000))}
+            defaultValue={event && toInputValue(new Date(event.date))}
+            required
+          />
         </div>
         <div className="grid grid-cols-2 gap-5 sm:col-span-2">
-          <Field label="Ticket price" name="ticketPrice" type="number" min="0" step="0.01" required />
-          <Field label="Seats" name="seatsAvailable" type="number" min="1" required />
+          <Field
+            label="Ticket price"
+            name="ticketPrice"
+            type="number"
+            min="0"
+            step="0.01"
+            defaultValue={event?.ticketPrice}
+            required
+          />
+          {!event && <Field label="Seats" name="seatsAvailable" type="number" min="1" required />}
         </div>
 
         {/* Space is kept for the message so the buttons do not jump when it appears. */}

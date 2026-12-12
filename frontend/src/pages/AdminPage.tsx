@@ -9,7 +9,7 @@ const redButton =
 export function AdminPage() {
   const [events, setEvents] = useState<EventInfo[]>();
   const [error, setError] = useState('');
-  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState<{ event?: EventInfo }>();
 
   function loadEvents() {
     setError('');
@@ -25,19 +25,24 @@ export function AdminPage() {
     <main className="mx-auto max-w-7xl px-4 pb-20 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-8 pb-6">
         <h1 className="font-poster text-6xl leading-[0.9] uppercase">Manage events</h1>
-        <button type="button" onClick={() => setAdding(true)} className={redButton}>
+        <button type="button" onClick={() => setForm({})} className={redButton}>
           Add event
         </button>
       </div>
-      <EventTable events={events} error={error} onRetry={loadEvents} />
-      {adding && <EventFormDialog onSaved={loadEvents} onClose={() => setAdding(false)} />}
+      <EventTable events={events} error={error} onRetry={loadEvents} onEdit={(event) => setForm({ event })} />
+      {form && <EventFormDialog event={form.event} onSaved={loadEvents} onClose={() => setForm(undefined)} />}
     </main>
   );
 }
 
-type EventTableProps = { events: EventInfo[] | undefined; error: string; onRetry: () => void };
+type EventTableProps = {
+  events: EventInfo[] | undefined;
+  error: string;
+  onRetry: () => void;
+  onEdit: (event: EventInfo) => void;
+};
 
-function EventTable({ events, error, onRetry }: EventTableProps) {
+function EventTable({ events, error, onRetry, onEdit }: EventTableProps) {
   if (error) {
     return (
       <div className="border-t border-rail pt-6">
@@ -90,6 +95,7 @@ function EventTable({ events, error, onRetry }: EventTableProps) {
               Seats left
             </th>
             <th scope="col">Code</th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -107,6 +113,11 @@ function EventTable({ events, error, onRetry }: EventTableProps) {
               <td className="text-right">{price.format(event.ticketPrice)}</td>
               <td className="text-right tabular-nums">{event.seatsAvailable}</td>
               <td className="whitespace-nowrap text-dust">{event.eventCode}</td>
+              <td className="whitespace-nowrap">
+                <button type="button" aria-label={`Edit ${event.name}`} onClick={() => onEdit(event)}>
+                  Edit
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
