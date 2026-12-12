@@ -42,5 +42,5 @@ export async function loginUser(email: string, password: string) {
     throw new AppError(401, 'Invalid credentials');
   }
 
-  return sign({ sub: String(user.id) }, process.env.JWT_SECRET!);
+  return sign({ sub: String(user.id) }, process.env.JWT_SECRET!, { expiresIn: '1d' });
 }
