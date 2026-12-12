@@ -26,7 +26,7 @@ export function EventsPage() {
 
   return (
     <main className="overflow-x-clip pb-20">
-      <header className="relative -mt-16 grid h-[min(26rem,62dvh)] content-center justify-items-center bg-radial-[at_50%_0%] from-[#4a0711] to-house to-75% px-6 text-center">
+      <header className="relative -mt-24 grid h-[min(26rem,62dvh)] content-center justify-items-center pt-12 sm:-mt-16 sm:pt-0 bg-radial-[at_50%_0%] from-[#4a0711] to-house to-75% px-6 text-center">
         <Curtain className="absolute top-0 left-0 h-[34rem] w-[clamp(5rem,24vw,22rem)]" />
         <Curtain className="absolute top-0 right-0 h-[34rem] w-[clamp(5rem,24vw,22rem)] -scale-x-100" />
         <h1 className="relative mt-6 font-poster text-8xl leading-[0.9] uppercase md:text-[10rem]">What&rsquo;s on</h1>
