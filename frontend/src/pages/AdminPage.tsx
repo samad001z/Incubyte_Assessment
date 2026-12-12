@@ -13,6 +13,7 @@ export function AdminPage() {
   const [error, setError] = useState('');
   const [form, setForm] = useState<{ event?: EventInfo }>();
   const [restocking, setRestocking] = useState<EventInfo>();
+  const [deleting, setDeleting] = useState<EventInfo>();
 
   function loadEvents() {
     setError('');
@@ -38,6 +39,7 @@ export function AdminPage() {
         onRetry={loadEvents}
         onEdit={(event) => setForm({ event })}
         onAddSeats={setRestocking}
+        onDelete={setDeleting}
       />
       {form && <EventFormDialog event={form.event} onSaved={loadEvents} onClose={() => setForm(undefined)} />}
       {restocking && (
@@ -56,6 +58,17 @@ export function AdminPage() {
           <Field label="Seats to add" name="seats" type="number" />
         </ActionDialog>
       )}
+      {deleting && (
+        <ActionDialog
+          title="Delete event"
+          submitLabel="Delete event"
+          action={() => api(`/events/${deleting.id}`, { method: 'DELETE' })}
+          onDone={loadEvents}
+          onClose={() => setDeleting(undefined)}
+        >
+          <p>Delete {deleting.name}? This cannot be undone.</p>
+        </ActionDialog>
+      )}
     </main>
   );
 }
@@ -66,9 +79,10 @@ type EventTableProps = {
   onRetry: () => void;
   onEdit: (event: EventInfo) => void;
   onAddSeats: (event: EventInfo) => void;
+  onDelete: (event: EventInfo) => void;
 };
 
-function EventTable({ events, error, onRetry, onEdit, onAddSeats }: EventTableProps) {
+function EventTable({ events, error, onRetry, onEdit, onAddSeats, onDelete }: EventTableProps) {
   if (error) {
     return (
       <div className="border-t border-rail pt-6">
@@ -145,6 +159,9 @@ function EventTable({ events, error, onRetry, onEdit, onAddSeats }: EventTablePr
                 </button>
                 <button type="button" aria-label={`Add seats to ${event.name}`} onClick={() => onAddSeats(event)}>
                   Add seats
+                </button>
+                <button type="button" aria-label={`Delete ${event.name}`} onClick={() => onDelete(event)}>
+                  Delete
                 </button>
               </td>
             </tr>
