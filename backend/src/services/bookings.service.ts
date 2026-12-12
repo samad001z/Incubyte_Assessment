@@ -47,12 +47,13 @@ export function cancelBooking(userId: number, id: number) {
       where: { id, status: 'CONFIRMED' },
       data: { status: 'CANCELLED' },
     });
-    if (count === 1) {
-      await tx.event.update({
-        where: { id: booking.eventId },
-        data: { seatsAvailable: { increment: booking.tickets } },
-      });
+    if (count === 0) {
+      throw new AppError(400, 'Booking is already cancelled');
     }
+    await tx.event.update({
+      where: { id: booking.eventId },
+      data: { seatsAvailable: { increment: booking.tickets } },
+    });
     return { ...booking, status: 'CANCELLED' };
   });
 }
