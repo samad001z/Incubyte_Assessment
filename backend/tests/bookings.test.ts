@@ -63,4 +63,12 @@ describe('Bookings: POST /api/events/:id/book', () => {
     const saved = await db.booking.findUniqueOrThrow({ where: { id: body.id } });
     expect(saved.totalPrice).toBe(99.90);
   });
+
+  it.each([0, -1, 2.5])('should reject booking %s tickets', async (tickets) => {
+    const { token, event } = await setupBooking();
+
+    const response = await bookTickets(token, event.id, tickets).expect(400);
+
+    expect(response.body.error).toMatch(/\S/);
+  });
 });
