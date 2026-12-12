@@ -4,16 +4,19 @@ import { db } from '../lib/prisma';
 type EventDetails = {
   eventCode: string;
   name: string;
-  venue?: string;
-  category?: string;
+  venue: string;
+  category: string;
   date: string;
-  ticketPrice?: number;
-  seatsAvailable?: number;
+  ticketPrice: number;
+  seatsAvailable: number;
 };
 
 export function createEvent(data: EventDetails) {
-  if (!data.eventCode?.trim()) {
-    throw new AppError(400, 'Event code is required');
+  for (const [field, value] of Object.entries(data)) {
+    if (value == null || (typeof value === 'string' && !value.trim())) {
+      const label = field === 'eventCode' ? 'Event code' : field;
+      throw new AppError(400, `${label} is required`);
+    }
   }
   return db.event.create({ data });
 }

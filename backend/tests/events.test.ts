@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app';
@@ -25,7 +26,15 @@ function daysFromNow(days: number) {
 }
 
 function eventFixture(name: string, days: number) {
-  return { name, date: daysFromNow(days) };
+  return {
+    eventCode: randomUUID(),
+    name,
+    venue: 'City Auditorium',
+    category: 'concert',
+    date: daysFromNow(days),
+    ticketPrice: 499.5,
+    seatsAvailable: 120,
+  };
 }
 
 function fetchEvents(token: string) {
@@ -80,13 +89,8 @@ describe('Events: GET /api/events', () => {
 
 describe('Events: POST /api/events (admin only)', () => {
   function concertDetails() {
-    return {
-      ...eventFixture('Jazz Night', 7),
-      venue: 'City Auditorium',
-      category: 'concert',
-      ticketPrice: 499.5,
-      seatsAvailable: 120,
-    };
+    const { eventCode: _code, ...details } = eventFixture('Jazz Night', 7);
+    return details;
   }
 
   it('should save all event details when admin creates an event', async () => {
