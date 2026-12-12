@@ -3,6 +3,9 @@ import { EventFormDialog } from '../components/EventFormDialog';
 import { type EventInfo, price, when } from '../components/EventTicket';
 import { api } from '../lib/api';
 
+const redButton =
+  'h-11 bg-velvet px-6 font-semibold transition-colors hover:bg-velvet-deep active:translate-y-px';
+
 export function AdminPage() {
   const [events, setEvents] = useState<EventInfo[]>();
   const [error, setError] = useState('');
@@ -19,10 +22,13 @@ export function AdminPage() {
   useEffect(loadEvents, []);
 
   return (
-    <main>
-      <button type="button" onClick={() => setAdding(true)}>
-        Add event
-      </button>
+    <main className="mx-auto max-w-7xl px-4 pb-20 sm:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-8 pb-6">
+        <h1 className="font-poster text-6xl leading-[0.9] uppercase">Manage events</h1>
+        <button type="button" onClick={() => setAdding(true)} className={redButton}>
+          Add event
+        </button>
+      </div>
       <EventTable events={events} error={error} onRetry={loadEvents} />
       {adding && <EventFormDialog onSaved={loadEvents} onClose={() => setAdding(false)} />}
     </main>
@@ -34,44 +40,77 @@ type EventTableProps = { events: EventInfo[] | undefined; error: string; onRetry
 function EventTable({ events, error, onRetry }: EventTableProps) {
   if (error) {
     return (
-      <>
-        <p role="alert">{error}</p>
-        <button type="button" onClick={onRetry}>
+      <div className="border-t border-rail pt-6">
+        <p role="alert" className="text-red-300">
+          {error}
+        </p>
+        <button type="button" onClick={onRetry} className={`mt-5 ${redButton}`}>
           Try again
         </button>
-      </>
+      </div>
     );
   }
 
-  if (!events) return <p role="status">Loading events</p>;
-  if (events.length === 0) return <p>No upcoming events</p>;
-
-  return (
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Event</th>
-          <th scope="col">Date</th>
-          <th scope="col">Venue</th>
-          <th scope="col">Category</th>
-          <th scope="col">Price</th>
-          <th scope="col">Seats left</th>
-          <th scope="col">Code</th>
-        </tr>
-      </thead>
-      <tbody>
-        {events.map((event) => (
-          <tr key={event.id}>
-            <th scope="row">{event.name}</th>
-            <td>{when.format(new Date(event.date))}</td>
-            <td>{event.venue}</td>
-            <td>{event.category}</td>
-            <td>{price.format(event.ticketPrice)}</td>
-            <td>{event.seatsAvailable}</td>
-            <td>{event.eventCode}</td>
-          </tr>
+  if (!events) {
+    return (
+      <div role="status" className="grid gap-px border-t border-rail pt-12">
+        <span className="sr-only">Loading events</span>
+        {[0, 1, 2, 3].map((row) => (
+          <div key={row} className="h-12 bg-aisle motion-safe:animate-pulse" />
         ))}
-      </tbody>
-    </table>
+      </div>
+    );
+  }
+
+  if (events.length === 0) {
+    return (
+      <div className="border-t border-rail pt-6">
+        <h2 className="text-lg font-semibold">No upcoming events</h2>
+        <p className="mt-1 text-dust">Add one and it goes on sale straight away.</p>
+      </div>
+    );
+  }
+
+  // On narrow screens the table scrolls sideways under a fixed name column. It takes focus so arrow keys can scroll it.
+  return (
+    <div role="region" aria-label="Upcoming events" tabIndex={0} className="overflow-x-auto border-t border-rail">
+      <table className="w-full min-w-4xl text-left text-sm">
+        <thead className="text-dust">
+          <tr className="*:px-3 *:py-3 *:font-medium">
+            <th scope="col" className="sticky left-0 bg-house">
+              Event
+            </th>
+            <th scope="col">Date</th>
+            <th scope="col">Venue</th>
+            <th scope="col">Category</th>
+            <th scope="col" className="text-right">
+              Price
+            </th>
+            <th scope="col" className="text-right">
+              Seats left
+            </th>
+            <th scope="col">Code</th>
+          </tr>
+        </thead>
+        <tbody>
+          {events.map((event) => (
+            <tr key={event.id} className="group border-t border-rail/40 *:px-3 *:py-3.5 hover:bg-aisle">
+              <th
+                scope="row"
+                className="sticky left-0 max-w-40 bg-house text-base font-semibold wrap-anywhere group-hover:bg-aisle sm:max-w-72"
+              >
+                {event.name}
+              </th>
+              <td className="whitespace-nowrap">{when.format(new Date(event.date))}</td>
+              <td className="max-w-60 wrap-anywhere">{event.venue}</td>
+              <td className="capitalize">{event.category}</td>
+              <td className="text-right">{price.format(event.ticketPrice)}</td>
+              <td className="text-right tabular-nums">{event.seatsAvailable}</td>
+              <td className="whitespace-nowrap text-dust">{event.eventCode}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
