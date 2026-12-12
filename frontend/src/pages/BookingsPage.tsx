@@ -34,5 +34,13 @@ export function BookingsPage() {
     );
   }
 
-  return bookings.map((booking) => <BookingTicket key={booking.id} booking={booking} />);
+  function markCancelled(id: number) {
+    setBookings((current) =>
+      current?.map((booking) => (booking.id === id ? { ...booking, status: 'CANCELLED' } : booking)),
+    );
+  }
+
+  return bookings.map((booking) => (
+    <BookingTicket key={booking.id} booking={booking} onCancelled={() => markCancelled(booking.id)} />
+  ));
 }
