@@ -151,6 +151,14 @@ describe('Events: GET /api/events/search', () => {
     expect(await searchNames({ venue: 'city' })).toEqual(['Jazz Night']);
   });
 
+  it('should filter events by category', async () => {
+    await createTestEvent({ ...eventFixture('Jazz Night', 7), category: 'concert' });
+    await createTestEvent({ ...eventFixture('Stand Up', 7), category: 'comedy' });
+    await createTestEvent({ ...eventFixture('Past Concert', -1), category: 'concert' });
+
+    expect(await searchNames({ category: 'concert' })).toEqual(['Jazz Night']);
+  });
+
   it('should search events by name', async () => {
     const token = await createUserToken();
     const first = await createTestEvent(eventFixture('Jazz Night', 7));

@@ -4,7 +4,6 @@
 
 describe('Event Ticket Booking System', () => {
   describe('Events: GET /api/events/search', () => {
-    it.todo('should filter events by category');
     it.todo('should filter events by date range');
     it.todo('should filter events by price range');
   });
