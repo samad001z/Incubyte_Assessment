@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router';
+import { useToken } from '../lib/session';
 
 export function RequireLogin() {
-  return localStorage.getItem('token') ? <Outlet /> : <Navigate to="/login" replace />;
+  return useToken() ? <Outlet /> : <Navigate to="/login" replace />;
 }
