@@ -46,6 +46,17 @@ describe('Auth: POST /api/auth/register', () => {
     expect(await db.user.count({ where: { email } })).toBe(1);
   });
 
+  it('should return a clear error message in the response body when registration is rejected', async () => {
+    await registerValidUser();
+
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ name, email, password })
+      .expect(409);
+
+    expect(response.body).toEqual({ error: 'Email already in use' });
+  });
+
   it.each([
     { missing: 'email', body: { name, password } },
     { missing: 'password', body: { name, email } },
