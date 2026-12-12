@@ -4,7 +4,6 @@
 
 describe('Event Ticket Booking System', () => {
   describe('Bookings: POST /api/events/:id/book', () => {
-    it.todo('should reject booking when requested tickets exceed available seats');
     it.todo('should not change available seats when a booking is rejected');
     it.todo('should prevent booking an event whose date and time have passed');
     it.todo('should return 404 when booking a non-existent event');

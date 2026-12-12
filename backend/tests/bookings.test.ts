@@ -71,4 +71,13 @@ describe('Bookings: POST /api/events/:id/book', () => {
 
     expect(response.body.error).toMatch(/\S/);
   });
+
+  it('should reject booking when requested tickets exceed available seats', async () => {
+    const { token, event } = await setupBooking();
+
+    const response = await bookTickets(token, event.id, event.seatsAvailable + 1).expect(400);
+
+    expect(response.body).toEqual({ error: 'Not enough seats available' });
+    expect(await db.booking.count()).toBe(0);
+  });
 });
