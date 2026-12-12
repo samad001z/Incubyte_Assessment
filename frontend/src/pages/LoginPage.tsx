@@ -17,7 +17,12 @@ export function LoginPage() {
     try {
       const { token } = await api<{ token: string }>('/auth/login', { method: 'POST', body: credentials });
       localStorage.setItem('token', token);
-      navigate('/');
+      // The navigation has no admin link, so this is how admins reach their page.
+      const isAdmin = await api<{ role: string }>('/auth/me').then(
+        (user) => user.role === 'ADMIN',
+        () => false,
+      );
+      navigate(isAdmin ? '/admin' : '/');
     } catch (failure) {
       setError((failure as Error).message);
       setPending(false);
