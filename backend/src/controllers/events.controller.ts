@@ -11,6 +11,11 @@ export async function getEvents(_req: Request, res: Response) {
   res.json(await listEvents());
 }
 
+export async function searchEvents(req: Request, res: Response) {
+  const { name } = req.query;
+  res.json(await listEvents(typeof name === 'string' ? name : undefined));
+}
+
 export async function addEvent(req: Request, res: Response) {
   const event = await createEvent(getEventDetails(req));
   res.status(201).json(event);
