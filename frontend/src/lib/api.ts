@@ -1,3 +1,5 @@
+import { endSession } from './session';
+
 export async function api<T>(
   path: string,
   { method, body }: { method?: string; body?: unknown } = {},
@@ -12,6 +14,7 @@ export async function api<T>(
     body: JSON.stringify(body),
   });
   if (!response.ok) {
+    if (response.status === 401) endSession();
     const failure = await response.json().catch(() => null);
     throw new Error(failure?.error ?? 'Something went wrong. Please try again.');
   }
