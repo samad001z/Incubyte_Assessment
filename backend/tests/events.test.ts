@@ -200,4 +200,21 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
       { id: original.id, ...updated, date: new Date(updated.date) },
     ]);
   });
+
+  it('should reject updating an event code to one that already exists', async () => {
+    const token = await createAdminToken();
+    const details = eventFixture('Jazz Night', 7);
+    const original = await db.event.create({ data: details });
+    const other = await db.event.create({ data: eventFixture('Comedy Night', 14) });
+
+    const response = await request(app)
+      .put(`/api/events/${original.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ ...details, eventCode: other.eventCode })
+      .expect(409);
+
+    expect(response.body).toEqual({ error: 'Event code already in use' });
+    const saved = await db.event.findMany({ orderBy: { id: 'asc' } });
+    expect(saved).toEqual([original, other]);
+  });
 });
