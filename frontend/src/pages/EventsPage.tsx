@@ -10,6 +10,7 @@ export function EventsPage() {
   }, []);
 
   if (!events) return <p role="status">Loading events</p>;
+  if (events.length === 0) return <h2>No upcoming events</h2>;
 
   return events.map((event) => <EventTicket key={event.id} event={event} />);
 }
