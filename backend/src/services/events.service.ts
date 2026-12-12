@@ -15,8 +15,15 @@ export async function createEvent(data: EventDetails) {
   }
 }
 
-export function updateEvent(id: number, data: EventDetails) {
-  return db.event.update({ where: { id }, data });
+export async function updateEvent(id: number, data: EventDetails) {
+  try {
+    return await db.event.update({ where: { id }, data });
+  } catch (error) {
+    if (isUniqueConstraintError(error, 'eventCode')) {
+      throw new AppError(409, 'Event code already in use');
+    }
+    throw error;
+  }
 }
 
 export function listEvents() {
