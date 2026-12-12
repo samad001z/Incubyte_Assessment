@@ -331,6 +331,30 @@ describe('Events: DELETE /api/events/:id (admin only)', () => {
     expect(response.body.error).toMatch(/\S/);
     expect(await db.event.findUnique({ where: { id: event.id } })).toEqual(event);
   });
+
+  it('should return 409 when deleting an event that has bookings', async () => {
+    const adminToken = await createAdminToken();
+    const customerToken = await createUserToken();
+    const event = await createTestEvent();
+    for (const tickets of [1, 2]) {
+      await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({ tickets })
+        .expect(201);
+    }
+    const loadEvent = () => db.event.findUniqueOrThrow({
+      where: { id: event.id },
+      include: { bookings: { orderBy: { id: 'asc' } } },
+    });
+    const before = await loadEvent();
+    expect(before.bookings).toHaveLength(2);
+
+    const response = await deleteEvent(adminToken, event.id).expect(409);
+
+    expect(response.body).toEqual({ error: 'Cannot delete an event that has bookings' });
+    expect(await loadEvent()).toEqual(before);
+  });
 });
 
 describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
