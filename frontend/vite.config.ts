@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
     environment: 'jsdom',
+    globals: true, // lets Testing Library clean up after each test
   },
   server: {
     proxy: {
