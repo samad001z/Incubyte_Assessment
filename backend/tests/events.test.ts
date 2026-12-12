@@ -155,4 +155,22 @@ describe('Events: POST /api/events (admin only)', () => {
     expect(response.body).toEqual({ error: 'Event code already in use' });
     expect(await db.event.findMany()).toEqual([original]);
   });
+
+  it('should block a non-admin user from creating an event', async () => {
+    const user = await db.user.create({
+      data: {
+        name: 'Event Attendee',
+        email: 'attendee@example.com',
+        passwordHash: 'unused',
+        role: 'USER',
+      },
+    });
+    const token = createToken(user.id);
+    const event = eventFixture('Jazz Night', 7);
+
+    const response = await postEvent(token, event).expect(403);
+
+    expect(response.body.error).toMatch(/\S/);
+    expect(await db.event.count()).toBe(0);
+  });
 });

@@ -11,10 +11,6 @@ describe('Event Ticket Booking System', () => {
     it.todo('should filter events by price range');
   });
 
-  describe('Events: POST /api/events (admin only)', () => {
-    it.todo('should block a non-admin user from creating an event');
-  });
-
   describe('Events: PUT /api/events/:id (admin only)', () => {
     it.todo('should allow admin to update details of an existing event');
     it.todo('should reject updating an event code to one that already exists');
