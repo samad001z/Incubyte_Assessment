@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventsPage } from './EventsPage';
@@ -62,5 +63,18 @@ describe('EventsPage', () => {
     renderEventsPage();
 
     expect((await screen.findByRole('heading', { level: 2 })).textContent).toBe('No upcoming events');
+  });
+
+  it('should show the API error and load the events on a second try', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: 'Internal Server Error' }, { status: 500 }));
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+
+    renderEventsPage();
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Internal Server Error');
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    await screen.findByRole('heading', { name: 'Jazz Night' });
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
