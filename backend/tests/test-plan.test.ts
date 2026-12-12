@@ -4,7 +4,6 @@
 
 describe('Event Ticket Booking System', () => {
   describe('Auth: POST /api/auth/register', () => {
-    it.todo('should register a new user with valid details');
     it.todo('should reject registration if email is already in use');
     it.todo('should reject registration with missing email or password');
   });
