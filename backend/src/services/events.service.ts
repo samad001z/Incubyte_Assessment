@@ -59,11 +59,17 @@ export async function incrementSeats(id: number, seats: number) {
   }
 }
 
-export function listEvents(name?: string) {
+type EventFilters = {
+  name?: string;
+  venue?: string;
+};
+
+export function listEvents({ name, venue }: EventFilters = {}) {
   return db.event.findMany({
     where: {
       date: { gte: new Date() },
       name: name ? { contains: name } : undefined,
+      venue: venue ? { contains: venue } : undefined,
     },
   });
 }
