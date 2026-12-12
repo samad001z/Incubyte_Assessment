@@ -9,14 +9,23 @@ export function BookingDialog({ event, onBooked }: BookingDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tickets, setTickets] = useState(1);
   const [booking, setBooking] = useState<Booking>();
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     if (!dialog.current!.open) dialog.current!.showModal();
   }, []);
 
   async function confirm() {
-    setBooking(await api<Booking>(`/events/${event.id}/book`, { method: 'POST', body: { tickets } }));
-    onBooked();
+    setError('');
+    setPending(true);
+    try {
+      setBooking(await api<Booking>(`/events/${event.id}/book`, { method: 'POST', body: { tickets } }));
+      onBooked();
+    } catch (failure) {
+      setError((failure as Error).message);
+      setPending(false);
+    }
   }
 
   if (booking) {
@@ -49,8 +58,9 @@ export function BookingDialog({ event, onBooked }: BookingDialogProps) {
       </button>
       <label htmlFor="total">Total</label>
       <output id="total">{price.format(event.ticketPrice * tickets)}</output>
-      <button type="button" onClick={confirm}>
-        Confirm booking
+      {error && <p role="alert">{error}</p>}
+      <button type="button" disabled={pending} onClick={confirm}>
+        {pending ? 'Booking' : 'Confirm booking'}
       </button>
     </dialog>
   );
