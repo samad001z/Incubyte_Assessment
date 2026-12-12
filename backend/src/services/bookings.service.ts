@@ -33,10 +33,14 @@ export function listUserBookings(userId: number) {
 
 export function cancelBooking(userId: number, id: number) {
   return db.$transaction(async (tx) => {
-    const { event, ...booking } = await tx.booking.findUniqueOrThrow({
+    const result = await tx.booking.findUnique({
       where: { id },
       include: { event: { select: { date: true } } },
     });
+    if (!result) {
+      throw new AppError(404, 'Booking not found');
+    }
+    const { event, ...booking } = result;
     if (booking.userId !== userId) {
       throw new AppError(403, 'You can only cancel your own bookings');
     }
