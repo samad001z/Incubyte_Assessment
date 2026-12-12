@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { db } from '../lib/prisma';
+import { validateTicketCount } from '../validators/booking.validator';
 
 const PRICE_DECIMAL_PLACES = 2;
 
@@ -8,6 +9,8 @@ function calculateTotalPrice(ticketPrice: number, tickets: number) {
 }
 
 export function createBooking(userId: number, eventId: number, tickets: number) {
+  validateTicketCount(tickets);
+
   return db.$transaction(async (tx) => {
     const event = await tx.event.update({
       where: { id: eventId, seatsAvailable: { gte: tickets } },
