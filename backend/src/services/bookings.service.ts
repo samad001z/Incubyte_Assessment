@@ -23,6 +23,14 @@ async function getBookableEvent(tx: Prisma.TransactionClient, eventId: number) {
   return event;
 }
 
+export function listUserBookings(userId: number) {
+  return db.booking.findMany({
+    where: { userId },
+    orderBy: { bookedAt: 'desc' },
+    include: { event: { select: { name: true, venue: true, date: true } } },
+  });
+}
+
 export function createBooking(userId: number, eventId: number, tickets: number) {
   validateTicketCount(tickets);
 
