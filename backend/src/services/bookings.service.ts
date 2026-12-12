@@ -15,8 +15,12 @@ export function createBooking(userId: number, eventId: number, tickets: number) 
   return db.$transaction(async (tx) => {
     const event = await tx.event.findUniqueOrThrow({
       where: { id: eventId },
-      select: { ticketPrice: true },
+      select: { ticketPrice: true, date: true },
     });
+    if (event.date < new Date()) {
+      throw new AppError(400, 'Cannot book tickets for a past event');
+    }
+
     const { count } = await tx.event.updateMany({
       where: { id: eventId, seatsAvailable: { gte: tickets } },
       data: { seatsAvailable: { decrement: tickets } },
