@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { type BookingInfo, BookingTicket } from '../components/BookingTicket';
-import { SiteNav } from '../components/SiteNav';
 import { api } from '../lib/api';
 
 const redButton =
@@ -26,7 +25,6 @@ export function BookingsPage() {
 
   return (
     <main className="pb-20">
-      <SiteNav />
       <div className="mx-auto max-w-4xl px-4 sm:px-8">
         <h1 className="pt-10 pb-8 font-poster text-7xl leading-[0.9] uppercase md:pt-14 md:text-9xl">My bookings</h1>
         <BookingList bookings={bookings} error={error} onRetry={loadBookings} onCancelled={markCancelled} />

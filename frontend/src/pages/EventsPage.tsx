@@ -3,7 +3,6 @@ import { Auditorium } from '../components/Auditorium';
 import { BookingDialog } from '../components/BookingDialog';
 import { Curtain } from '../components/Curtain';
 import { type EventInfo, EventTicket } from '../components/EventTicket';
-import { SiteNav } from '../components/SiteNav';
 import { api } from '../lib/api';
 
 // The next event gets the full width, and so does a last ticket that would sit alone in its row.
@@ -27,12 +26,9 @@ export function EventsPage() {
 
   return (
     <main className="overflow-x-clip pb-20">
-      <header className="relative grid h-[min(26rem,62dvh)] content-center justify-items-center bg-radial-[at_50%_0%] from-[#4a0711] to-house to-75% px-6 text-center">
+      <header className="relative -mt-16 grid h-[min(26rem,62dvh)] content-center justify-items-center bg-radial-[at_50%_0%] from-[#4a0711] to-house to-75% px-6 text-center">
         <Curtain className="absolute top-0 left-0 h-[34rem] w-[clamp(5rem,24vw,22rem)]" />
         <Curtain className="absolute top-0 right-0 h-[34rem] w-[clamp(5rem,24vw,22rem)] -scale-x-100" />
-        <div className="absolute inset-x-0 top-0">
-          <SiteNav />
-        </div>
         <h1 className="relative mt-6 font-poster text-8xl leading-[0.9] uppercase md:text-[10rem]">What&rsquo;s on</h1>
         <p className="relative mt-4 max-w-56 text-pretty text-lamp sm:max-w-none">Pick a show and book your seat.</p>
       </header>
