@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
+import { endSession } from '../lib/session';
 import { RequireLogin } from './RequireLogin';
 
 afterEach(() => {
@@ -30,5 +31,15 @@ describe('RequireLogin', () => {
     localStorage.setItem('token', 'abc.def.ghi');
 
     expect(renderHome()).toBe('Home');
+  });
+
+  it('should send the user to login when the session ends while a page is open', () => {
+    localStorage.setItem('token', 'abc.def.ghi');
+    expect(renderHome()).toBe('Home');
+
+    act(endSession);
+
+    expect(screen.getByRole('heading').textContent).toBe('Login');
+    expect(localStorage.getItem('token')).toBeNull();
   });
 });
