@@ -5,16 +5,19 @@ import { api } from '../lib/api';
 export function LoginPage() {
   const navigate = useNavigate();
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const credentials = Object.fromEntries(new FormData(event.currentTarget));
+    setPending(true);
     try {
       const { token } = await api<{ token: string }>('/auth/login', { method: 'POST', body: credentials });
       localStorage.setItem('token', token);
       navigate('/');
     } catch (failure) {
       setError((failure as Error).message);
+      setPending(false);
     }
   }
 
@@ -25,7 +28,7 @@ export function LoginPage() {
       <label htmlFor="password">Password</label>
       <input id="password" name="password" type="password" />
       {error && <p role="alert">{error}</p>}
-      <button type="submit">Log in</button>
+      <button type="submit" disabled={pending}>Log in</button>
     </form>
   );
 }
