@@ -1,13 +1,18 @@
 import { type FormEvent, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { api } from '../lib/api';
 
 export function LoginPage() {
+  const navigate = useNavigate();
   const [error, setError] = useState('');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const credentials = Object.fromEntries(new FormData(event.currentTarget));
     try {
-      await api('/auth/login', { method: 'POST' });
+      const { token } = await api<{ token: string }>('/auth/login', { method: 'POST', body: credentials });
+      localStorage.setItem('token', token);
+      navigate('/');
     } catch (failure) {
       setError((failure as Error).message);
     }
