@@ -42,4 +42,25 @@ describe('Events: GET /api/events', () => {
       expect.objectContaining({ name: 'Comedy Night' }),
     ]));
   });
+
+  it('should not return events that have already passed', async () => {
+    const token = sign({ sub: '1' }, process.env.JWT_SECRET!);
+    const day = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    await db.event.createMany({
+      data: [
+        { name: 'Past Concert', date: new Date(now - day) },
+        { name: 'Upcoming Concert', date: new Date(now + day) },
+      ],
+    });
+
+    const response = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(response.body).toEqual([
+      expect.objectContaining({ name: 'Upcoming Concert' }),
+    ]);
+  });
 });
