@@ -13,10 +13,13 @@ export function createBooking(userId: number, eventId: number, tickets: number) 
   validateTicketCount(tickets);
 
   return db.$transaction(async (tx) => {
-    const event = await tx.event.findUniqueOrThrow({
+    const event = await tx.event.findUnique({
       where: { id: eventId },
       select: { ticketPrice: true, date: true },
     });
+    if (!event) {
+      throw new AppError(404, 'Event not found');
+    }
     if (event.date < new Date()) {
       throw new AppError(400, 'Cannot book tickets for a past event');
     }
