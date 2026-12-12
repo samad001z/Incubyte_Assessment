@@ -168,4 +168,17 @@ describe('Bookings: POST /api/bookings/:id/cancel', () => {
 
     expect(response.body).toEqual({ ...booking, status: 'CANCELLED' });
   });
+
+  it('should mark the booking as cancelled and return its tickets to available seats', async () => {
+    const { token, event } = await setupBooking();
+    const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+    const before = await getAvailableSeats(event.id);
+
+    await cancelBooking(token, booking.id).expect(200);
+
+    const saved = await db.booking.findUniqueOrThrow({ where: { id: booking.id } });
+    expect(saved.status).toBe('CANCELLED');
+    const after = await getAvailableSeats(event.id);
+    expect(after.seatsAvailable).toBe(before.seatsAvailable + booking.tickets);
+  });
 });
