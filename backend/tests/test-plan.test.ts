@@ -4,7 +4,6 @@
 
 describe('Event Ticket Booking System', () => {
   describe('Bookings: GET /api/bookings/me', () => {
-    it.todo('should return all bookings of the logged-in user');
     it.todo('should not return bookings made by other users');
   });
 

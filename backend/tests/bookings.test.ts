@@ -3,7 +3,7 @@ import app from '../src/app';
 import { db } from './database';
 import { createUserToken } from './helpers/auth';
 import { bookTickets, createBookingEvent, setupBooking } from './helpers/bookings';
-import { getAvailableSeats } from './helpers/events';
+import { createTestEvent, eventFixture, getAvailableSeats } from './helpers/events';
 
 describe('Bookings: POST /api/events/:id/book', () => {
   it('should require a token to book tickets', async () => {
@@ -108,5 +108,33 @@ describe('Bookings: POST /api/events/:id/book', () => {
 
     expect(response.body).toEqual({ error: 'Event not found' });
     expect(await db.booking.count()).toBe(0);
+  });
+});
+
+describe('Bookings: GET /api/bookings/me', () => {
+  it('should return all bookings of the logged-in user', async () => {
+    const { token, event } = await setupBooking();
+    const otherEvent = await createTestEvent({
+      ...eventFixture('Rock Night', 3),
+      venue: 'City Auditorium',
+    });
+    const { body: newer } = await bookTickets(token, event.id, 2).expect(201);
+    const { body: older } = await bookTickets(token, otherEvent.id, 1).expect(201);
+    const bookedAt = new Date(Date.now() - 60_000);
+    await db.booking.update({ where: { id: older.id }, data: { bookedAt } });
+
+    const response = await request(app)
+      .get('/api/bookings/me')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(response.body).toEqual([
+      { ...newer, event: { name: event.name, venue: event.venue, date: event.date.toISOString() } },
+      {
+        ...older,
+        bookedAt: bookedAt.toISOString(),
+        event: { name: otherEvent.name, venue: otherEvent.venue, date: otherEvent.date.toISOString() },
+      },
+    ]);
   });
 });
