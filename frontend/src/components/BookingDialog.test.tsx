@@ -75,4 +75,19 @@ describe('BookingDialog', () => {
     expect(init?.method).toBe('POST');
     expect(init?.body).toBe('{"tickets":2}');
   });
+
+  it('should show the API error and let the user try again', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: 'Not enough seats available' }, { status: 400 }));
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    render(<BookingDialog event={jazzNight} onBooked={onBooked} />);
+
+    await userEvent.click(button('Confirm booking'));
+    expect((await screen.findByRole('alert')).textContent).toBe('Not enough seats available');
+    expect(onBooked).not.toHaveBeenCalled();
+    expect(button('Confirm booking').disabled).toBe(false);
+
+    await userEvent.click(button('Confirm booking'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(button('Booking').disabled).toBe(true);
+  });
 });
