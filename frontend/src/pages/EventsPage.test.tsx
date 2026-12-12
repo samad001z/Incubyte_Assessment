@@ -119,4 +119,26 @@ describe('EventsPage', () => {
       maxPrice: '500',
     });
   });
+
+  it('should say when nothing matches and bring every event back when the search is cleared', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    renderEventsPage();
+    await screen.findByRole('heading', { name: 'Jazz Night' });
+    const name = screen.getByLabelText<HTMLInputElement>('Event name');
+    fetchMock.mockResolvedValueOnce(Response.json([]));
+
+    await userEvent.type(name, 'opera');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect((await screen.findByText('No events match your search')).getAttribute('role')).toBe('status');
+    expect(screen.queryByText('No upcoming events')).toBeNull();
+
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+
+    await screen.findByRole('heading', { name: 'Jazz Night' });
+    expect(name.value).toBe('');
+    expect(fetchMock.mock.lastCall![0]).toBe('/api/events');
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+  });
 });
