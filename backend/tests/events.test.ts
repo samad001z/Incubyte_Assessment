@@ -152,4 +152,19 @@ describe('Events: POST /api/events (admin only)', () => {
     const saved = await db.event.findUnique({ where: { id: response.body.id } });
     expect(saved).toMatchObject({ ...event, date: new Date(event.date) });
   });
+
+  it('should reject adding an event with a duplicate event code', async () => {
+    const token = await createAdminToken();
+    const event = { ...concertDetails(), eventCode: 'JAZZ-007' };
+    const original = await db.event.create({ data: event });
+
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ ...event, name: 'Another Concert' })
+      .expect(409);
+
+    expect(response.body).toEqual({ error: 'Event code already in use' });
+    expect(await db.event.findMany()).toEqual([original]);
+  });
 });
