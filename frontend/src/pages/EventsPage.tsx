@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Auditorium } from '../components/Auditorium';
 import { BookingDialog } from '../components/BookingDialog';
 import { Curtain } from '../components/Curtain';
+import { EventSearch } from '../components/EventSearch';
 import { type EventInfo, EventTicket } from '../components/EventTicket';
 import { api } from '../lib/api';
 
@@ -13,16 +14,22 @@ export function EventsPage() {
   const [events, setEvents] = useState<EventInfo[]>();
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<EventInfo>();
+  const [query, setQuery] = useState('');
+  const [categories, setCategories] = useState<string[]>([]);
 
   function loadEvents() {
     setError('');
-    api<EventInfo[]>('/events').then(
-      (found) => setEvents(found.sort((a, b) => a.date.localeCompare(b.date))),
+    api<EventInfo[]>(query ? `/events/search?${query}` : '/events').then(
+      (found) => {
+        setEvents(found.sort((a, b) => a.date.localeCompare(b.date)));
+        // Only the full list knows every category.
+        if (!query) setCategories([...new Set(found.map((event) => event.category))].sort());
+      },
       (failure: Error) => setError(failure.message),
     );
   }
 
-  useEffect(loadEvents, []);
+  useEffect(loadEvents, [query]);
 
   return (
     <main className="overflow-x-clip pb-20">
@@ -34,6 +41,7 @@ export function EventsPage() {
       </header>
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <EventSearch categories={categories} onSearch={setQuery} />
         <EventList events={events} error={error} onRetry={loadEvents} onBook={setSelected} />
       </div>
 
