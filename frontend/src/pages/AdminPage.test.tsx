@@ -187,4 +187,23 @@ describe('AdminPage', () => {
     expect(options!.method).toBe('POST');
     expect(JSON.parse(options!.body as string)).toEqual({ seats: 20 });
   });
+
+  it('should delete an event only after the admin confirms', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    render(<AdminPage />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Jazz Night' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Jazz Night' }));
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    fetchMock.mockResolvedValueOnce(Response.json([]));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete event' }));
+
+    expect(await screen.findByText('No upcoming events')).toBeTruthy();
+    const [url, options] = fetchMock.mock.calls[1];
+    expect(url).toBe('/api/events/1');
+    expect(options!.method).toBe('DELETE');
+  });
 });
