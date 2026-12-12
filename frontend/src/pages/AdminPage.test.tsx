@@ -128,4 +128,19 @@ describe('AdminPage', () => {
     expect(save.disabled).toBe(false);
     expect(screen.getByLabelText<HTMLInputElement>('Event code').value).toBe('JAZZ-01');
   });
+
+  it.each([
+    ['a past date', { 'Date and time': '2020-01-01T18:00' }],
+    ['a negative price', { 'Ticket price': '-5' }],
+    ['no seats', { Seats: '0' }],
+  ])('should not save an event with %s', async (_case, change) => {
+    fetchMock.mockResolvedValueOnce(Response.json([]));
+    render(<AdminPage />);
+    await fillInForm(change);
+    fetchMock.mockResolvedValue(Response.json([]));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save event' }));
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
