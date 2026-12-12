@@ -21,6 +21,18 @@ async function createAdminToken() {
   return createToken(admin.id);
 }
 
+async function createUserToken() {
+  const user = await db.user.create({
+    data: {
+      name: 'Event Attendee',
+      email: 'attendee@example.com',
+      passwordHash: 'unused',
+      role: 'USER',
+    },
+  });
+  return createToken(user.id);
+}
+
 function daysFromNow(days: number) {
   const dayMs = 24 * 60 * 60 * 1000;
   return new Date(Date.now() + days * dayMs).toISOString();
@@ -54,6 +66,12 @@ function putEvent(token: string, id: number, event: EventDetails) {
     .put(`/api/events/${id}`)
     .set('Authorization', `Bearer ${token}`)
     .send(event);
+}
+
+function deleteEvent(token: string, id: number) {
+  return request(app)
+    .delete(`/api/events/${id}`)
+    .set('Authorization', `Bearer ${token}`);
 }
 
 describe('Events: GET /api/events', () => {
@@ -164,15 +182,7 @@ describe('Events: POST /api/events (admin only)', () => {
   });
 
   it('should block a non-admin user from creating an event', async () => {
-    const user = await db.user.create({
-      data: {
-        name: 'Event Attendee',
-        email: 'attendee@example.com',
-        passwordHash: 'unused',
-        role: 'USER',
-      },
-    });
-    const token = createToken(user.id);
+    const token = await createUserToken();
     const event = eventFixture('Jazz Night', 7);
 
     const response = await postEvent(token, event).expect(403);
@@ -232,15 +242,7 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
   });
 
   it('should block a non-admin user from updating an event', async () => {
-    const user = await db.user.create({
-      data: {
-        name: 'Event Attendee',
-        email: 'attendee@example.com',
-        passwordHash: 'unused',
-        role: 'USER',
-      },
-    });
-    const token = createToken(user.id);
+    const token = await createUserToken();
     const details = eventFixture('Jazz Night', 7);
     const original = await db.event.create({ data: details });
 
@@ -260,10 +262,7 @@ describe('Events: DELETE /api/events/:id (admin only)', () => {
     const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
     const other = await db.event.create({ data: eventFixture('Comedy Night', 14) });
 
-    await request(app)
-      .delete(`/api/events/${event.id}`)
-      .set('Authorization', `Bearer ${token}`)
-      .expect(204);
+    await deleteEvent(token, event.id).expect(204);
 
     expect(await db.event.findMany()).toEqual([other]);
   });
