@@ -219,4 +219,15 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
     const saved = await db.event.findMany({ orderBy: { id: 'asc' } });
     expect(saved).toEqual([original, other]);
   });
+
+  it('should return 404 when updating a non-existent event', async () => {
+    const token = await createAdminToken();
+    const missingId = 1;
+    const event = eventFixture('Jazz Night', 7);
+
+    const response = await putEvent(token, missingId, event).expect(404);
+
+    expect(response.body).toEqual({ error: 'Event not found' });
+    expect(await db.event.count()).toBe(0);
+  });
 });
