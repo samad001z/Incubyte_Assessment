@@ -25,6 +25,23 @@ afterEach(() => {
   fetchMock.mockReset();
 });
 
+async function fillInForm(changes: Record<string, string> = {}) {
+  await userEvent.click(await screen.findByRole('button', { name: 'Add event' }));
+  const values = {
+    Name: 'Jazz Night',
+    'Event code': 'JAZZ-01',
+    Venue: 'Harbour Hall',
+    Category: 'Music',
+    'Date and time': '2099-06-15T18:00',
+    'Ticket price': '450',
+    Seats: '12',
+    ...changes,
+  };
+  for (const [label, value] of Object.entries(values)) {
+    await userEvent.type(screen.getByLabelText(label), value);
+  }
+}
+
 describe('AdminPage', () => {
   it('should show a loading state, then the events with the soonest first', async () => {
     fetchMock.mockResolvedValue(
@@ -68,5 +85,30 @@ describe('AdminPage', () => {
 
     expect(await screen.findByRole('rowheader', { name: 'Jazz Night' })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('should add an event and load the list again', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([]));
+    render(<AdminPage />);
+    await fillInForm();
+    fetchMock.mockResolvedValueOnce(Response.json(event, { status: 201 }));
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save event' }));
+
+    expect(await screen.findByRole('rowheader', { name: 'Jazz Night' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const [url, options] = fetchMock.mock.calls[1];
+    expect(url).toBe('/api/events');
+    expect(options!.method).toBe('POST');
+    expect(JSON.parse(options!.body as string)).toEqual({
+      name: 'Jazz Night',
+      eventCode: 'JAZZ-01',
+      venue: 'Harbour Hall',
+      category: 'Music',
+      date: new Date('2099-06-15T18:00').toISOString(),
+      ticketPrice: 450,
+      seatsAvailable: 12,
+    });
   });
 });
