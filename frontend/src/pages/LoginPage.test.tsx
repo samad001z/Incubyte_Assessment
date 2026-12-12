@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LoginPage } from './LoginPage';
 
@@ -19,8 +19,11 @@ afterEach(() => {
 async function submitLogin() {
   const user = userEvent.setup();
   render(
-    <MemoryRouter>
-      <LoginPage />
+    <MemoryRouter initialEntries={['/login']}>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<h1>Home</h1>} />
+      </Routes>
     </MemoryRouter>,
   );
   await user.type(screen.getByLabelText('Email'), 'asha@example.com');
@@ -35,5 +38,17 @@ describe('LoginPage', () => {
     await submitLogin();
 
     expect((await screen.findByRole('alert')).textContent).toBe('Invalid credentials');
+  });
+
+  it('should send the credentials, store the token and go to the home page', async () => {
+    fetchMock.mockResolvedValue(Response.json({ token: 'abc.def.ghi' }));
+
+    await submitLogin();
+
+    await screen.findByRole('heading', { name: 'Home' });
+    expect(localStorage.getItem('token')).toBe('abc.def.ghi');
+    const [url, init] = fetchMock.mock.lastCall!;
+    expect(url).toBe('/api/auth/login');
+    expect(init?.body).toBe('{"email":"asha@example.com","password":"front-row-7"}');
   });
 });
