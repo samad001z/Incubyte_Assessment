@@ -12,7 +12,6 @@ describe('Event Ticket Booking System', () => {
   });
 
   describe('Events: PUT /api/events/:id (admin only)', () => {
-    it.todo('should allow admin to update details of an existing event');
     it.todo('should reject updating an event code to one that already exists');
     it.todo('should return 404 when updating a non-existent event');
     it.todo('should block a non-admin user from updating an event');

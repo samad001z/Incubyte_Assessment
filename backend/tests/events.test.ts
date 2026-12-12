@@ -174,3 +174,30 @@ describe('Events: POST /api/events (admin only)', () => {
     expect(await db.event.count()).toBe(0);
   });
 });
+
+describe('Events: PUT /api/events/:id (admin only)', () => {
+  it('should allow admin to update details of an existing event', async () => {
+    const token = await createAdminToken();
+    const original = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+    const updated = {
+      eventCode: 'COMEDY-002',
+      name: 'Comedy Night',
+      venue: 'Grand Theatre',
+      category: 'comedy',
+      date: daysFromNow(14),
+      ticketPrice: 350,
+      seatsAvailable: 200,
+    };
+
+    const response = await request(app)
+      .put(`/api/events/${original.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send(updated)
+      .expect(200);
+
+    expect(response.body).toMatchObject({ id: original.id, ...updated });
+    expect(await db.event.findMany()).toEqual([
+      { id: original.id, ...updated, date: new Date(updated.date) },
+    ]);
+  });
+});
