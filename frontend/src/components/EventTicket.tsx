@@ -19,7 +19,7 @@ export const price = new Intl.NumberFormat('en-IN', {
 });
 const when = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
-export function EventTicket({ event }: { event: EventInfo }) {
+export function EventTicket({ event, onBook }: { event: EventInfo; onBook: () => void }) {
   const bookable = canBook(event);
   const blockedReason = event.seatsAvailable > 0 ? 'Started' : 'Sold out';
 
@@ -50,6 +50,7 @@ export function EventTicket({ event }: { event: EventInfo }) {
         <button
           type="button"
           disabled={!bookable}
+          onClick={onBook}
           className="h-11 bg-velvet px-6 font-semibold text-lamp transition-colors hover:bg-velvet-deep active:translate-y-px disabled:pointer-events-none disabled:border disabled:border-ink disabled:bg-transparent disabled:text-ink"
         >
           {bookable ? 'Book' : blockedReason}

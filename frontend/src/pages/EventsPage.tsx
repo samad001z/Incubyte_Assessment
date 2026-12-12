@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Auditorium } from '../components/Auditorium';
+import { BookingDialog } from '../components/BookingDialog';
 import { Curtain } from '../components/Curtain';
 import { type EventInfo, EventTicket } from '../components/EventTicket';
 import { api } from '../lib/api';
@@ -11,6 +12,7 @@ const ticketGrid =
 export function EventsPage() {
   const [events, setEvents] = useState<EventInfo[]>();
   const [error, setError] = useState('');
+  const [selected, setSelected] = useState<EventInfo>();
 
   function loadEvents() {
     setError('');
@@ -33,15 +35,22 @@ export function EventsPage() {
       </header>
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <EventList events={events} error={error} onRetry={loadEvents} />
+        <EventList events={events} error={error} onRetry={loadEvents} onBook={setSelected} />
       </div>
+
+      {selected && <BookingDialog event={selected} onBooked={loadEvents} onClose={() => setSelected(undefined)} />}
     </main>
   );
 }
 
-type EventListProps = { events: EventInfo[] | undefined; error: string; onRetry: () => void };
+type EventListProps = {
+  events: EventInfo[] | undefined;
+  error: string;
+  onRetry: () => void;
+  onBook: (event: EventInfo) => void;
+};
 
-function EventList({ events, error, onRetry }: EventListProps) {
+function EventList({ events, error, onRetry, onBook }: EventListProps) {
   if (error) {
     return (
       <div className="py-12 text-center">
@@ -84,7 +93,7 @@ function EventList({ events, error, onRetry }: EventListProps) {
     <ul className={ticketGrid}>
       {events.map((event) => (
         <li key={event.id} className="@container">
-          <EventTicket event={event} />
+          <EventTicket event={event} onBook={() => onBook(event)} />
         </li>
       ))}
     </ul>

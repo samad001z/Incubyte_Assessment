@@ -3,9 +3,9 @@ import { api } from '../lib/api';
 import { type EventInfo, price } from './EventTicket';
 
 type Booking = { id: number; tickets: number; totalPrice: number };
-type BookingDialogProps = { event: EventInfo; onBooked: () => void };
+type BookingDialogProps = { event: EventInfo; onBooked: () => void; onClose: () => void };
 
-export function BookingDialog({ event, onBooked }: BookingDialogProps) {
+export function BookingDialog({ event, onBooked, onClose }: BookingDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tickets, setTickets] = useState(1);
   const [booking, setBooking] = useState<Booking>();
@@ -30,19 +30,23 @@ export function BookingDialog({ event, onBooked }: BookingDialogProps) {
 
   if (booking) {
     return (
-      <dialog ref={dialog}>
-        <h2>You&rsquo;re booked</h2>
+      <dialog ref={dialog} aria-labelledby="booking-title" onClose={onClose}>
+        <h2 id="booking-title">You&rsquo;re booked</h2>
         <p>Booking {booking.id}</p>
         <p>
           {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
         </p>
         <p>{price.format(booking.totalPrice)}</p>
+        <button type="button" onClick={() => dialog.current!.close()}>
+          Done
+        </button>
       </dialog>
     );
   }
 
   return (
-    <dialog ref={dialog}>
+    <dialog ref={dialog} aria-labelledby="booking-title" onClose={onClose}>
+      <h2 id="booking-title">{event.name}</h2>
       <label htmlFor="tickets">Tickets</label>
       <button type="button" aria-label="Remove a ticket" disabled={tickets === 1} onClick={() => setTickets(tickets - 1)}>
         −
