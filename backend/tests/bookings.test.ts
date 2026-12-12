@@ -3,7 +3,7 @@ import request from 'supertest';
 import app from '../src/app';
 import { db } from './database';
 
-function createEvent() {
+function createEvent(ticketPrice = 49.95) {
   return db.event.create({
     data: {
       eventCode: 'JAZZ-001',
@@ -11,7 +11,7 @@ function createEvent() {
       venue: 'City Auditorium',
       category: 'concert',
       date: new Date(Date.now() + 86_400_000),
-      ticketPrice: 49.95,
+      ticketPrice,
       seatsAvailable: 10,
     },
   });
@@ -52,5 +52,28 @@ describe('Bookings: POST /api/events/:id/book', () => {
     expect(response.body).toMatchObject({ id: expect.any(Number), eventId: event.id, tickets: 2 });
     const updated = await db.event.findUniqueOrThrow({ where: { id: event.id } });
     expect(updated.seatsAvailable).toBe(event.seatsAvailable - 2);
+  });
+
+  it('should store the booking with user, event, ticket count, total price, timestamp and confirmed status', async () => {
+    const { user, token } = await createCustomer();
+    const event = await createEvent(12.347);
+    const started = Date.now();
+
+    const { body } = await bookTickets(token, event.id, 2).expect(201);
+
+    expect(body).toEqual({
+      id: expect.any(Number),
+      eventId: event.id,
+      userId: user.id,
+      tickets: 2,
+      totalPrice: 24.69,
+      status: 'CONFIRMED',
+      bookedAt: expect.any(String),
+    });
+    const bookedAt = new Date(body.bookedAt);
+    expect(bookedAt.getTime()).toBeGreaterThanOrEqual(started);
+    expect(bookedAt.getTime()).toBeLessThanOrEqual(Date.now());
+    const saved = await db.booking.findUnique({ where: { id: body.id } });
+    expect(saved).toEqual({ ...body, bookedAt });
   });
 });
