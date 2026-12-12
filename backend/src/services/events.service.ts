@@ -65,13 +65,17 @@ type EventFilters = {
   category?: string;
   from?: Date;
   to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
 };
 
-export function listEvents({ name, venue, category, from, to }: EventFilters = {}) {
+export function listEvents(filters: EventFilters = {}) {
+  const { name, venue, category, from, to, minPrice, maxPrice } = filters;
   const now = new Date();
   return db.event.findMany({
     where: {
       date: { gte: from && from > now ? from : now, lte: to },
+      ticketPrice: { gte: minPrice, lte: maxPrice },
       name: name ? { contains: name } : undefined,
       venue: venue ? { contains: venue } : undefined,
       category,
