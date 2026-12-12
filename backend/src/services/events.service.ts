@@ -43,15 +43,20 @@ export async function deleteEvent(id: number) {
   }
 }
 
-export function incrementSeats(id: number, seats: number) {
+export async function incrementSeats(id: number, seats: number) {
   if (!Number.isInteger(seats) || seats <= 0) {
     throw new AppError(400, 'Seats must be a positive integer');
   }
 
-  return db.event.update({
-    where: { id },
-    data: { seatsAvailable: { increment: seats } },
-  });
+  try {
+    return await db.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
+  } catch (error) {
+    handleEventNotFound(error);
+    throw error;
+  }
 }
 
 export function listEvents() {
