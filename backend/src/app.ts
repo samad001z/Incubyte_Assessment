@@ -12,7 +12,11 @@ app.use('/api/auth', authRoutes);
 
 const handleError: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) return next(error);
-  res.sendStatus(error instanceof AppError ? error.statusCode : 500);
+  if (error instanceof AppError) {
+    res.status(error.statusCode).json({ error: error.message });
+    return;
+  }
+  res.status(500).json({ error: 'Internal Server Error' });
 };
 
 app.use(handleError);
