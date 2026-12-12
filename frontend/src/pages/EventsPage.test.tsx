@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -140,5 +140,20 @@ describe('EventsPage', () => {
     expect(name.value).toBe('');
     expect(fetchMock.mock.lastCall![0]).toBe('/api/events');
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+  });
+
+  it('should ignore a slow earlier response when a newer search has finished', async () => {
+    let respondLate!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (respondLate = resolve)));
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    renderEventsPage();
+
+    await userEvent.type(screen.getByLabelText('Event name'), 'jazz');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await screen.findByText('1 event found');
+    await act(async () => respondLate(Response.json([event, { ...event, id: 2, name: 'Hamlet' }])));
+
+    expect(screen.getByRole('status').textContent).toBe('1 event found');
+    expect(screen.queryByRole('heading', { name: 'Hamlet' })).toBeNull();
   });
 });
