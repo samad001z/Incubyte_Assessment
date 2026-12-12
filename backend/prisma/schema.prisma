@@ -30,10 +30,13 @@ model Event {
 }
 
 model Booking {
-  id      Int   @id @default(autoincrement())
-  userId  Int
-  eventId Int
-  tickets Int
-  user    User  @relation(fields: [userId], references: [id])
-  event   Event @relation(fields: [eventId], references: [id])
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  eventId    Int
+  tickets    Int
+  totalPrice Float
+  status     String   @default("CONFIRMED")
+  bookedAt   DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  event      Event    @relation(fields: [eventId], references: [id])
 }
