@@ -3,10 +3,6 @@
 // Jest shows these as "todo" until they are implemented.
 
 describe('Event Ticket Booking System', () => {
-  describe('Bookings: POST /api/events/:id/book', () => {
-    it.todo('should return 404 when booking a non-existent event');
-  });
-
   describe('Bookings: GET /api/bookings/me', () => {
     it.todo('should return all bookings of the logged-in user');
     it.todo('should not return bookings made by other users');

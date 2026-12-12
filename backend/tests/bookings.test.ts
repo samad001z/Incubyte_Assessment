@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../src/app';
 import { db } from './database';
+import { createUserToken } from './helpers/auth';
 import { createBookingEvent, setupBooking } from './helpers/bookings';
 
 function bookTickets(token: string, eventId: number, tickets: number) {
@@ -103,5 +104,15 @@ describe('Bookings: POST /api/events/:id/book', () => {
     expect(await db.booking.count()).toBe(0);
     const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
     expect(saved.seatsAvailable).toBe(event.seatsAvailable);
+  });
+
+  it('should return 404 when booking a non-existent event', async () => {
+    const token = await createUserToken();
+    const missingId = 1;
+
+    const response = await bookTickets(token, missingId, 2).expect(404);
+
+    expect(response.body).toEqual({ error: 'Event not found' });
+    expect(await db.booking.count()).toBe(0);
   });
 });
