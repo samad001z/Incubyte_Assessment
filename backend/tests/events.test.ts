@@ -50,6 +50,10 @@ function eventFixture(name: string, days: number) {
   };
 }
 
+function createTestEvent(data: EventDetails = eventFixture('Jazz Night', 7)) {
+  return db.event.create({ data });
+}
+
 function fetchEvents(token: string) {
   return request(app).get('/api/events').set('Authorization', `Bearer ${token}`);
 }
@@ -180,7 +184,7 @@ describe('Events: POST /api/events (admin only)', () => {
   it('should reject adding an event with a duplicate event code', async () => {
     const token = await createAdminToken();
     const event = { ...concertDetails(), eventCode: 'JAZZ-007' };
-    const original = await db.event.create({ data: event });
+    const original = await createTestEvent(event);
 
     const response = await postEvent(token, { ...event, name: 'Another Concert' }).expect(409);
 
@@ -202,7 +206,7 @@ describe('Events: POST /api/events (admin only)', () => {
 describe('Events: PUT /api/events/:id (admin only)', () => {
   it('should allow admin to update details of an existing event', async () => {
     const token = await createAdminToken();
-    const original = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+    const original = await createTestEvent();
     const updated = {
       eventCode: 'COMEDY-002',
       name: 'Comedy Night',
@@ -224,8 +228,8 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
   it('should reject updating an event code to one that already exists', async () => {
     const token = await createAdminToken();
     const details = eventFixture('Jazz Night', 7);
-    const original = await db.event.create({ data: details });
-    const other = await db.event.create({ data: eventFixture('Comedy Night', 14) });
+    const original = await createTestEvent(details);
+    const other = await createTestEvent(eventFixture('Comedy Night', 14));
 
     const response = await putEvent(token, original.id, {
       ...details,
@@ -251,7 +255,7 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
   it('should block a non-admin user from updating an event', async () => {
     const token = await createUserToken();
     const details = eventFixture('Jazz Night', 7);
-    const original = await db.event.create({ data: details });
+    const original = await createTestEvent(details);
 
     const response = await putEvent(token, original.id, {
       ...details,
@@ -266,8 +270,8 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
 describe('Events: DELETE /api/events/:id (admin only)', () => {
   it('should allow admin to delete an event', async () => {
     const token = await createAdminToken();
-    const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
-    const other = await db.event.create({ data: eventFixture('Comedy Night', 14) });
+    const event = await createTestEvent();
+    const other = await createTestEvent(eventFixture('Comedy Night', 14));
 
     await deleteEvent(token, event.id).expect(204);
 
@@ -285,7 +289,7 @@ describe('Events: DELETE /api/events/:id (admin only)', () => {
 
   it('should block a non-admin user from deleting an event', async () => {
     const token = await createUserToken();
-    const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+    const event = await createTestEvent();
 
     const response = await deleteEvent(token, event.id).expect(403);
 
@@ -297,7 +301,7 @@ describe('Events: DELETE /api/events/:id (admin only)', () => {
 describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
   it('should allow admin to add seats to an event', async () => {
     const token = await createAdminToken();
-    const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+    const event = await createTestEvent();
 
     const response = await addSeats(token, event.id, 50).expect(200);
 
@@ -308,7 +312,7 @@ describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
 
   it.each([0, -5, 2.5])('should reject adding %s seats', async (seats) => {
     const token = await createAdminToken();
-    const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+    const event = await createTestEvent();
 
     const response = await addSeats(token, event.id, seats).expect(400);
 
@@ -319,7 +323,7 @@ describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
 
   it('should block a non-admin user from adding seats', async () => {
     const token = await createUserToken();
-    const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+    const event = await createTestEvent();
 
     const response = await addSeats(token, event.id, 50).expect(403);
 
