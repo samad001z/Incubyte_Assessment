@@ -132,8 +132,8 @@ describe('Events: GET /api/events', () => {
 });
 
 describe('Events: GET /api/events/search', () => {
-  async function searchNames(query: Record<string, string | number>) {
-    const token = await createUserToken();
+  async function searchNames(query: Record<string, string | number>, userToken?: string) {
+    const token = userToken ?? await createUserToken();
     const response = await request(app)
       .get('/api/events/search')
       .set('Authorization', `Bearer ${token}`)
@@ -157,6 +157,23 @@ describe('Events: GET /api/events/search', () => {
     await createTestEvent({ ...eventFixture('Past Concert', -1), category: 'concert' });
 
     expect(await searchNames({ category: 'concert' })).toEqual(['Jazz Night']);
+  });
+
+  it('should filter events by date range', async () => {
+    const token = await createUserToken();
+    const from = daysFromNow(3);
+    const to = daysFromNow(7);
+    await createTestEvent(eventFixture('Past', -1));
+    await createTestEvent(eventFixture('Before', 1));
+    await createTestEvent({ ...eventFixture('First', 3), date: from });
+    await createTestEvent(eventFixture('Middle', 5));
+    await createTestEvent({ ...eventFixture('Last', 7), date: to });
+    await createTestEvent(eventFixture('After', 9));
+
+    expect(await searchNames({ from, to }, token)).toEqual(['First', 'Last', 'Middle']);
+    expect(await searchNames({ from: daysFromNow(-2), to }, token)).toEqual([
+      'Before', 'First', 'Last', 'Middle',
+    ]);
   });
 
   it('should search events by name', async () => {
