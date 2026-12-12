@@ -1,5 +1,5 @@
 import { compare } from 'bcryptjs';
-import { verify } from 'jsonwebtoken';
+import { decode, verify } from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app';
 import { db } from './database';
@@ -102,6 +102,19 @@ describe('Auth: POST /api/auth/login', () => {
     expect(token).toEqual(expect.any(String));
     const claims = verify(token, process.env.JWT_SECRET!);
     expect(claims).toMatchObject({ sub: String(registered.body.id) });
+  });
+
+  it('login token should expire after 1 day', async () => {
+    await registerValidUser();
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email, password })
+      .expect(200);
+
+    const claims = decode(response.body.token, { json: true });
+    expect(claims?.iat).toEqual(expect.any(Number));
+    expect(claims?.exp).toEqual(expect.any(Number));
+    expect(claims?.exp).toBeCloseTo(claims!.iat! + 24 * 60 * 60, 0);
   });
 
   it('should reject login with a wrong password', async () => {
