@@ -1,6 +1,20 @@
+import { AppError } from '../lib/AppError';
 import { db } from '../lib/prisma';
 
-export function createEvent(data: { eventCode: string; name: string; date: string }) {
+type EventDetails = {
+  eventCode: string;
+  name: string;
+  venue?: string;
+  category?: string;
+  date: string;
+  ticketPrice?: number;
+  seatsAvailable?: number;
+};
+
+export function createEvent(data: EventDetails) {
+  if (!data.eventCode?.trim()) {
+    throw new AppError(400, 'Event code is required');
+  }
   return db.event.create({ data });
 }
 

@@ -6,7 +6,9 @@ export async function getEvents(_req: Request, res: Response) {
 }
 
 export async function addEvent(req: Request, res: Response) {
-  const { eventCode, name, date } = req.body;
-  const event = await createEvent({ eventCode, name, date });
+  const { eventCode, name, venue, category, date, ticketPrice, seatsAvailable } = req.body;
+  const event = await createEvent({
+    eventCode, name, venue, category, date, ticketPrice, seatsAvailable,
+  });
   res.status(201).json(event);
 }

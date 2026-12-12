@@ -17,8 +17,12 @@ model User {
 }
 
 model Event {
-  id        Int      @id @default(autoincrement())
-  eventCode String?  @unique
-  name      String
-  date      DateTime
+  id             Int      @id @default(autoincrement())
+  eventCode      String?  @unique
+  name           String
+  venue          String?
+  category       String?
+  date           DateTime
+  ticketPrice    Float?
+  seatsAvailable Int?
 }
