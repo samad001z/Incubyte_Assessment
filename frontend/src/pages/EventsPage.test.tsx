@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -93,5 +93,30 @@ describe('EventsPage', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     await screen.findByText('11 seats left');
+  });
+
+  it('should search with only the filters that are filled in', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([event, { ...event, id: 2, name: 'Hamlet', category: 'Theatre' }]));
+    renderEventsPage();
+    await screen.findByRole('heading', { name: 'Hamlet' });
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+
+    await userEvent.type(screen.getByLabelText('Event name'), 'jazz & blues');
+    await userEvent.selectOptions(screen.getByLabelText('Category'), 'Music');
+    await userEvent.type(screen.getByLabelText('From'), '2099-06-01');
+    await userEvent.type(screen.getByLabelText('To'), '2099-06-15');
+    await userEvent.type(screen.getByLabelText('Max price'), '500');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Hamlet' })).toBeNull());
+    const [path, query] = (fetchMock.mock.lastCall![0] as string).split('?');
+    expect(path).toBe('/api/events/search');
+    expect(Object.fromEntries(new URLSearchParams(query))).toEqual({
+      name: 'jazz & blues',
+      category: 'Music',
+      from: new Date(2099, 5, 1).toISOString(),
+      to: new Date(2099, 5, 15, 23, 59, 59, 999).toISOString(),
+      maxPrice: '500',
+    });
   });
 });
