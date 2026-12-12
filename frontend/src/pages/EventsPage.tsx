@@ -55,14 +55,24 @@ export function EventsPage() {
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <EventSearch categories={categories} onSearch={setQuery} />
         {query && (
-          <div>
-            {events && !error && <p role="status">{resultText(events.length)}</p>}
-            <button type="reset" form="event-search">
+          <div className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+            {events && !error && (
+              <p role="status" className="text-lg font-semibold">
+                {resultText(events.length)}
+              </p>
+            )}
+            <button
+              type="reset"
+              form="event-search"
+              className="py-2 text-sm font-medium underline decoration-rail underline-offset-4 transition-colors hover:decoration-lamp"
+            >
               Clear search
             </button>
           </div>
         )}
-        <EventList events={events} searching={query !== ''} error={error} onRetry={loadEvents} onBook={setSelected} />
+        <div className="mt-6">
+          <EventList events={events} searching={query !== ''} error={error} onRetry={loadEvents} onBook={setSelected} />
+        </div>
       </div>
 
       {selected && <BookingDialog event={selected} onBooked={loadEvents} onClose={() => setSelected(undefined)} />}
