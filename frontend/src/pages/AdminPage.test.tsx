@@ -143,4 +143,30 @@ describe('AdminPage', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('should edit an event without touching its seats', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    render(<AdminPage />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Jazz Night' }));
+    expect(screen.queryByLabelText('Seats')).toBeNull();
+    await userEvent.clear(screen.getByLabelText('Name'));
+    await userEvent.type(screen.getByLabelText('Name'), 'Late Jazz Night');
+    fetchMock.mockResolvedValueOnce(Response.json(event));
+    fetchMock.mockResolvedValueOnce(Response.json([{ ...event, name: 'Late Jazz Night' }]));
+    await userEvent.click(screen.getByRole('button', { name: 'Save event' }));
+
+    expect(await screen.findByRole('rowheader', { name: 'Late Jazz Night' })).toBeTruthy();
+    const [url, options] = fetchMock.mock.calls[1];
+    expect(url).toBe('/api/events/1');
+    expect(options!.method).toBe('PUT');
+    expect(JSON.parse(options!.body as string)).toEqual({
+      name: 'Late Jazz Night',
+      eventCode: 'JAZZ-01',
+      venue: 'Harbour Hall',
+      category: 'Music',
+      date: '2099-06-15T18:00:00.000Z',
+      ticketPrice: 450,
+    });
+  });
 });
