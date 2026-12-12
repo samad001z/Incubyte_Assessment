@@ -55,7 +55,7 @@ export function AdminPage() {
           <p>
             {restocking.name} has {restocking.seatsAvailable} left.
           </p>
-          <Field label="Seats to add" name="seats" type="number" />
+          <Field label="Seats to add" name="seats" type="number" min="1" required />
         </ActionDialog>
       )}
       {deleting && (
