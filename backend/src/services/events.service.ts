@@ -30,6 +30,10 @@ export async function updateEvent(id: number, data: EventDetails) {
   }
 }
 
+export function deleteEvent(id: number) {
+  return db.event.delete({ where: { id } });
+}
+
 export function listEvents() {
   return db.event.findMany({
     where: { date: { gte: new Date() } },
