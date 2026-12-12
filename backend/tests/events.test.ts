@@ -49,6 +49,13 @@ function postEvent(token: string, event: Partial<EventDetails>) {
     .send(event);
 }
 
+function putEvent(token: string, id: number, event: EventDetails) {
+  return request(app)
+    .put(`/api/events/${id}`)
+    .set('Authorization', `Bearer ${token}`)
+    .send(event);
+}
+
 describe('Events: GET /api/events', () => {
   it('should reject fetching events without a token', async () => {
     const response = await request(app).get('/api/events').expect(401);
@@ -189,11 +196,7 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
       seatsAvailable: 200,
     };
 
-    const response = await request(app)
-      .put(`/api/events/${original.id}`)
-      .set('Authorization', `Bearer ${token}`)
-      .send(updated)
-      .expect(200);
+    const response = await putEvent(token, original.id, updated).expect(200);
 
     expect(response.body).toMatchObject({ id: original.id, ...updated });
     expect(await db.event.findMany()).toEqual([
@@ -207,11 +210,10 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
     const original = await db.event.create({ data: details });
     const other = await db.event.create({ data: eventFixture('Comedy Night', 14) });
 
-    const response = await request(app)
-      .put(`/api/events/${original.id}`)
-      .set('Authorization', `Bearer ${token}`)
-      .send({ ...details, eventCode: other.eventCode })
-      .expect(409);
+    const response = await putEvent(token, original.id, {
+      ...details,
+      eventCode: other.eventCode,
+    }).expect(409);
 
     expect(response.body).toEqual({ error: 'Event code already in use' });
     const saved = await db.event.findMany({ orderBy: { id: 'asc' } });

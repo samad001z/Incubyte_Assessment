@@ -1,22 +1,22 @@
 import type { Request, Response } from 'express';
 import { createEvent, listEvents, updateEvent } from '../services/events.service';
+import type { EventDetails } from '../validators/event.validator';
+
+function getEventDetails(req: Request): EventDetails {
+  const { eventCode, name, venue, category, date, ticketPrice, seatsAvailable } = req.body;
+  return { eventCode, name, venue, category, date, ticketPrice, seatsAvailable };
+}
 
 export async function getEvents(_req: Request, res: Response) {
   res.json(await listEvents());
 }
 
 export async function addEvent(req: Request, res: Response) {
-  const { eventCode, name, venue, category, date, ticketPrice, seatsAvailable } = req.body;
-  const event = await createEvent({
-    eventCode, name, venue, category, date, ticketPrice, seatsAvailable,
-  });
+  const event = await createEvent(getEventDetails(req));
   res.status(201).json(event);
 }
 
 export async function editEvent(req: Request, res: Response) {
-  const { eventCode, name, venue, category, date, ticketPrice, seatsAvailable } = req.body;
-  const event = await updateEvent(Number(req.params.id), {
-    eventCode, name, venue, category, date, ticketPrice, seatsAvailable,
-  });
+  const event = await updateEvent(Number(req.params.id), getEventDetails(req));
   res.json(event);
 }
