@@ -23,6 +23,7 @@ async function submitLogin() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<h1>Home</h1>} />
+        <Route path="/admin" element={<h1>Admin page</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -41,13 +42,14 @@ describe('LoginPage', () => {
   });
 
   it('should send the credentials, store the token and go to the home page', async () => {
-    fetchMock.mockResolvedValue(Response.json({ token: 'abc.def.ghi' }));
+    fetchMock.mockResolvedValueOnce(Response.json({ token: 'abc.def.ghi' }));
+    fetchMock.mockResolvedValueOnce(Response.json({ name: 'Asha Menon', role: 'USER' }));
 
     await submitLogin();
 
     await screen.findByRole('heading', { name: 'Home' });
     expect(localStorage.getItem('token')).toBe('abc.def.ghi');
-    const [url, init] = fetchMock.mock.lastCall!;
+    const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/auth/login');
     expect(init?.body).toBe('{"email":"asha@example.com","password":"front-row-7"}');
   });
@@ -75,5 +77,14 @@ describe('LoginPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('should take admins to the admin page', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ token: 'abc.def.ghi' }));
+    fetchMock.mockResolvedValueOnce(Response.json({ name: 'Asha Menon', role: 'ADMIN' }));
+
+    await submitLogin();
+
+    expect((await screen.findByRole('heading', { level: 1, name: /Home|Admin page/ })).textContent).toBe('Admin page');
   });
 });
