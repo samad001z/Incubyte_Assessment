@@ -15,6 +15,10 @@ export async function createEvent(data: EventDetails) {
   }
 }
 
+export function updateEvent(id: number, data: EventDetails) {
+  return db.event.update({ where: { id }, data });
+}
+
 export function listEvents() {
   return db.event.findMany({
     where: { date: { gte: new Date() } },
