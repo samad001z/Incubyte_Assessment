@@ -1,5 +1,6 @@
 import { animate } from 'animejs';
 import { useEffect, useRef } from 'react';
+import { motionAllowed } from '../lib/motion';
 
 const CENTRE = 450;
 const SWEEP_RADIUS = 52;
@@ -14,10 +15,6 @@ const ROWS = [
   { y: 804, scale: 1.58, seats: 10, light: 0.2 },
 ];
 const YOUR_SEAT = { row: 2, seat: 7 };
-
-function motionAllowed() {
-  return window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches ?? false;
-}
 
 /** A cinema seen from the back row. The film leader counts down while `rolling`. */
 export function Auditorium({ rolling, className }: { rolling: boolean; className?: string }) {

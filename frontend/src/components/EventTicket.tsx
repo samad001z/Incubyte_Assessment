@@ -17,7 +17,7 @@ export const price = new Intl.NumberFormat('en-IN', {
   currency: 'INR',
   trailingZeroDisplay: 'stripIfInteger',
 });
-const when = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+export const when = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function EventTicket({ event, onBook }: { event: EventInfo; onBook: () => void }) {
   const bookable = canBook(event);
@@ -25,7 +25,7 @@ export function EventTicket({ event, onBook }: { event: EventInfo; onBook: () =>
 
   return (
     <article
-      className={`ticket-paper grid h-full grid-rows-[1fr_var(--stub-height)] text-ink sm:grid-cols-[1fr_var(--stub-width)] sm:grid-rows-1 ${bookable ? 'bg-ticket' : 'bg-ticket-spent'}`}
+      className={`ticket-tall sm:ticket-wide grid h-full grid-rows-[1fr_var(--stub-height)] text-ink sm:grid-cols-[1fr_var(--stub-width)] sm:grid-rows-1 ${bookable ? 'bg-ticket' : 'bg-ticket-spent'}`}
     >
       <div className="m-3 flex min-w-0 flex-col border border-ink/60 p-4 sm:p-5">
         <p className="text-sm font-medium capitalize">{event.category}</p>

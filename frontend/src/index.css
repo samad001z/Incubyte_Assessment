@@ -36,10 +36,10 @@
   }
 }
 
-/* Punched notches on the tear line and perforated outer edges, cut out of the element itself. */
-@utility ticket-paper {
+/* Ticket paper: notches on the tear line and perforated outer edges, cut out of the element itself.
+   Tall tears across the bottom, wide tears down the right. */
+@utility ticket-tall {
   --stub-height: 9rem;
-  --stub-width: 12.5rem;
   --notch: 0.7rem;
   --hole: 0.25rem;
   --tear: calc(100% - var(--stub-height));
@@ -49,14 +49,17 @@
     radial-gradient(circle var(--hole) at 50% 0, #0000 90%, #000) 0 0 / 0.95rem 100% round,
     radial-gradient(circle var(--hole) at 50% 100%, #0000 90%, #000) 0 0 / 0.95rem 100% round;
   mask-composite: intersect;
+}
 
-  @variant sm {
-    --tear: calc(100% - var(--stub-width));
-    mask:
-      radial-gradient(circle var(--notch) at var(--tear) 0, #0000 96%, #000),
-      radial-gradient(circle var(--notch) at var(--tear) 100%, #0000 96%, #000),
-      radial-gradient(circle var(--hole) at 0 50%, #0000 90%, #000) 0 0 / 100% 0.95rem round,
-      radial-gradient(circle var(--hole) at 100% 50%, #0000 90%, #000) 0 0 / 100% 0.95rem round;
-    mask-composite: intersect;
-  }
+@utility ticket-wide {
+  --stub-width: 12.5rem;
+  --notch: 0.7rem;
+  --hole: 0.25rem;
+  --tear: calc(100% - var(--stub-width));
+  mask:
+    radial-gradient(circle var(--notch) at var(--tear) 0, #0000 96%, #000),
+    radial-gradient(circle var(--notch) at var(--tear) 100%, #0000 96%, #000),
+    radial-gradient(circle var(--hole) at 0 50%, #0000 90%, #000) 0 0 / 100% 0.95rem round,
+    radial-gradient(circle var(--hole) at 100% 50%, #0000 90%, #000) 0 0 / 100% 0.95rem round;
+  mask-composite: intersect;
 }

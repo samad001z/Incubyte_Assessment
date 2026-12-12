@@ -73,7 +73,7 @@ function EventList({ events, error, onRetry, onBook }: EventListProps) {
       <div role="status" className={ticketGrid}>
         <span className="sr-only">Loading events</span>
         {[0, 1, 2].map((stub) => (
-          <div key={stub} className="ticket-paper h-80 bg-aisle first-of-type:lg:col-span-2 motion-safe:animate-pulse sm:h-64" />
+          <div key={stub} className="ticket-tall sm:ticket-wide h-80 bg-aisle first-of-type:lg:col-span-2 motion-safe:animate-pulse sm:h-64" />
         ))}
       </div>
     );
