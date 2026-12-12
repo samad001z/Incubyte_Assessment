@@ -23,11 +23,9 @@ describe('Auth: POST /api/auth/register', () => {
     expect(response.body).not.toHaveProperty('password');
     expect(response.body).not.toHaveProperty('passwordHash');
 
-    const users = await db.$queryRaw<{ passwordHash: string }[]>`
-      SELECT "passwordHash" FROM "User" WHERE email = ${email}
-    `;
-    expect(users).toHaveLength(1);
-    const { passwordHash } = users[0];
+    const user = await db.user.findUnique({ where: { email } });
+    expect(await db.user.count({ where: { email } })).toBe(1);
+    const { passwordHash } = user!;
     expect(passwordHash).not.toBe(password);
     expect(await compare(password, passwordHash)).toBe(true);
   });

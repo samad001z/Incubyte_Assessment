@@ -1,6 +1,6 @@
-import { PrismaClient } from '@prisma/client';
+import { db } from '../src/lib/prisma';
 
-export const db = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
+export { db };
 
 beforeEach(async () => {
   const tables = await db.$queryRaw<{ name: string }[]>`
