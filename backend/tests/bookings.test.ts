@@ -80,4 +80,13 @@ describe('Bookings: POST /api/events/:id/book', () => {
     expect(response.body).toEqual({ error: 'Not enough seats available' });
     expect(await db.booking.count()).toBe(0);
   });
+
+  it('should not change available seats when a booking is rejected', async () => {
+    const { token, event } = await setupBooking();
+
+    await bookTickets(token, event.id, event.seatsAvailable + 1).expect(400);
+
+    const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(saved.seatsAvailable).toBe(event.seatsAvailable);
+  });
 });
