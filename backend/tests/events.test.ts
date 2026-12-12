@@ -132,13 +132,18 @@ describe('Events: GET /api/events', () => {
 });
 
 describe('Events: GET /api/events/search', () => {
-  async function searchNames(query: Record<string, string | number>, userToken?: string) {
-    const token = userToken ?? await createUserToken();
-    const response = await request(app)
+  type SearchQuery = Record<string, string | number>;
+
+  function searchEvents(token: string, query: SearchQuery) {
+    return request(app)
       .get('/api/events/search')
       .set('Authorization', `Bearer ${token}`)
-      .query(query)
-      .expect(200);
+      .query(query);
+  }
+
+  async function searchNames(query: SearchQuery, userToken?: string) {
+    const token = userToken ?? await createUserToken();
+    const response = await searchEvents(token, query).expect(200);
 
     return response.body.map((event: EventDetails) => event.name).sort();
   }
@@ -199,11 +204,7 @@ describe('Events: GET /api/events/search', () => {
     const second = await createTestEvent(eventFixture('Sunday Jazz', 14));
     await createTestEvent(eventFixture('Comedy Night', 7));
 
-    const response = await request(app)
-      .get('/api/events/search')
-      .set('Authorization', `Bearer ${token}`)
-      .query({ name: 'Jazz' })
-      .expect(200);
+    const response = await searchEvents(token, { name: 'Jazz' }).expect(200);
 
     expect(response.body).toHaveLength(2);
     expect(response.body).toEqual(expect.arrayContaining([

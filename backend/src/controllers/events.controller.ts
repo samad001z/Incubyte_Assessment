@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { createEvent, deleteEvent, incrementSeats, listEvents, updateEvent } from '../services/events.service';
 import type { EventDetails } from '../validators/event.validator';
+import { parseEventFilters } from '../validators/eventFilters';
 
 function getEventDetails(req: Request): EventDetails {
   const { eventCode, name, venue, category, date, ticketPrice, seatsAvailable } = req.body;
@@ -12,16 +13,8 @@ export async function getEvents(_req: Request, res: Response) {
 }
 
 export async function searchEvents(req: Request, res: Response) {
-  const { name, venue, category, from, to, minPrice, maxPrice } = req.query;
-  res.json(await listEvents({
-    name: typeof name === 'string' ? name : undefined,
-    venue: typeof venue === 'string' ? venue : undefined,
-    category: typeof category === 'string' ? category : undefined,
-    from: typeof from === 'string' ? new Date(from) : undefined,
-    to: typeof to === 'string' ? new Date(to) : undefined,
-    minPrice: typeof minPrice === 'string' ? Number(minPrice) : undefined,
-    maxPrice: typeof maxPrice === 'string' ? Number(maxPrice) : undefined,
-  }));
+  const filters = parseEventFilters(req.query);
+  res.json(await listEvents(filters));
 }
 
 export async function addEvent(req: Request, res: Response) {
