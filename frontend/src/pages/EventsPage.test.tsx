@@ -77,4 +77,21 @@ describe('EventsPage', () => {
     await screen.findByRole('heading', { name: 'Jazz Night' });
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('should book from a ticket and refresh the seats left', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    fetchMock.mockResolvedValueOnce(Response.json({ id: 42, tickets: 1, totalPrice: 450 }, { status: 201 }));
+    fetchMock.mockResolvedValueOnce(Response.json([{ ...event, seatsAvailable: 11 }]));
+    renderEventsPage();
+    await screen.findByText('12 seats left');
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Book' }));
+    screen.getByRole('dialog', { name: 'Jazz Night' });
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await screen.findByText('11 seats left');
+  });
 });

@@ -14,7 +14,7 @@ const jazzNight = {
 };
 
 function renderBookButton(changes = {}) {
-  render(<EventTicket event={{ ...jazzNight, ...changes }} />);
+  render(<EventTicket event={{ ...jazzNight, ...changes }} onBook={() => {}} />);
   return screen.getByRole<HTMLButtonElement>('button');
 }
 

@@ -33,7 +33,7 @@ afterEach(() => {
 
 describe('BookingDialog', () => {
   it('should update the total as tickets are added and removed', async () => {
-    render(<BookingDialog event={jazzNight} onBooked={onBooked} />);
+    render(<BookingDialog event={jazzNight} onBooked={onBooked} onClose={() => {}} />);
     expect(screen.getByLabelText('Tickets').textContent).toBe('1');
     expect(screen.getByLabelText('Total').textContent).toBe('₹199.50');
 
@@ -46,7 +46,7 @@ describe('BookingDialog', () => {
   });
 
   it('should keep the count between one and the seats available', async () => {
-    render(<BookingDialog event={jazzNight} onBooked={onBooked} />);
+    render(<BookingDialog event={jazzNight} onBooked={onBooked} onClose={() => {}} />);
     expect(button('Remove a ticket').disabled).toBe(true);
 
     await userEvent.click(button('Add a ticket'));
@@ -59,7 +59,7 @@ describe('BookingDialog', () => {
 
   it('should book the chosen tickets and show the booked ticket', async () => {
     fetchMock.mockResolvedValue(Response.json({ id: 42, tickets: 2, totalPrice: 399 }, { status: 201 }));
-    render(<BookingDialog event={jazzNight} onBooked={onBooked} />);
+    render(<BookingDialog event={jazzNight} onBooked={onBooked} onClose={() => {}} />);
 
     await userEvent.click(button('Add a ticket'));
     await userEvent.click(button('Confirm booking'));
@@ -79,7 +79,7 @@ describe('BookingDialog', () => {
   it('should show the API error and let the user try again', async () => {
     fetchMock.mockResolvedValueOnce(Response.json({ error: 'Not enough seats available' }, { status: 400 }));
     fetchMock.mockReturnValueOnce(new Promise(() => {}));
-    render(<BookingDialog event={jazzNight} onBooked={onBooked} />);
+    render(<BookingDialog event={jazzNight} onBooked={onBooked} onClose={() => {}} />);
 
     await userEvent.click(button('Confirm booking'));
     expect((await screen.findByRole('alert')).textContent).toBe('Not enough seats available');
