@@ -64,3 +64,32 @@ describe('Events: GET /api/events', () => {
     ]);
   });
 });
+
+describe('Events: POST /api/events (admin only)', () => {
+  it('should allow admin to add a new event with a unique event code', async () => {
+    const admin = await db.user.create({
+      data: {
+        name: 'Event Admin',
+        email: 'admin@example.com',
+        passwordHash: 'unused',
+        role: 'ADMIN',
+      },
+    });
+    const token = sign({ sub: String(admin.id) }, process.env.JWT_SECRET!);
+    const event = {
+      eventCode: 'JAZZ-001',
+      name: 'Jazz Night',
+      date: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    };
+
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${token}`)
+      .send(event)
+      .expect(201);
+
+    expect(response.body).toMatchObject({ id: expect.any(Number), ...event });
+    const saved = await db.event.findUnique({ where: { id: response.body.id } });
+    expect(saved).toMatchObject({ ...event, date: new Date(event.date) });
+  });
+});

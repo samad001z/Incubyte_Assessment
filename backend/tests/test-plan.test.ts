@@ -12,7 +12,6 @@ describe('Event Ticket Booking System', () => {
   });
 
   describe('Events: POST /api/events (admin only)', () => {
-    it.todo('should allow admin to add a new event with a unique event code');
     it.todo('should reject adding an event with a duplicate event code');
     it.todo('should block a non-admin user from creating an event');
   });
