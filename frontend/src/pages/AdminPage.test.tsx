@@ -1,0 +1,50 @@
+import { render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AdminPage } from './AdminPage';
+
+const fetchMock = vi.fn<typeof fetch>();
+
+const event = {
+  id: 1,
+  eventCode: 'JAZZ-01',
+  name: 'Jazz Night',
+  venue: 'Harbour Hall',
+  category: 'Music',
+  date: '2099-06-15T18:00:00.000Z',
+  ticketPrice: 450,
+  seatsAvailable: 12,
+};
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  fetchMock.mockReset();
+});
+
+describe('AdminPage', () => {
+  it('should show a loading state, then the events with the soonest first', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json([
+        { ...event, id: 1, eventCode: 'LATE-1', date: '2099-08-01T18:00:00.000Z' },
+        { ...event, id: 2, eventCode: 'SOON-1', date: '2099-07-01T18:00:00.000Z' },
+      ]),
+    );
+
+    render(<AdminPage />);
+
+    expect(screen.getByRole('status').textContent).toBe('Loading events');
+    const rows = (await screen.findAllByRole('row')).slice(1);
+    expect(rows).toHaveLength(2);
+    within(rows[0]).getByText('SOON-1');
+    within(rows[1]).getByText('LATE-1');
+    within(rows[0]).getByRole('rowheader', { name: 'Jazz Night' });
+    within(rows[0]).getByRole('cell', { name: 'Harbour Hall' });
+    within(rows[0]).getByRole('cell', { name: 'Music' });
+    within(rows[0]).getByRole('cell', { name: '₹450' });
+    within(rows[0]).getByRole('cell', { name: '12' });
+    expect(fetchMock.mock.lastCall![0]).toBe('/api/events');
+  });
+});
