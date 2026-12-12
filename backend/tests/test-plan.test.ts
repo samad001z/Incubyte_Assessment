@@ -4,7 +4,6 @@
 
 describe('Event Ticket Booking System', () => {
   describe('Bookings: POST /api/events/:id/book', () => {
-    it.todo('should keep the booking total at the old price if the event price changes later');
     it.todo('should reject booking 0 tickets');
     it.todo('should reject booking a negative number of tickets');
     it.todo('should reject booking a non-whole number of tickets');

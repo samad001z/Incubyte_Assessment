@@ -76,4 +76,16 @@ describe('Bookings: POST /api/events/:id/book', () => {
     const saved = await db.booking.findUnique({ where: { id: body.id } });
     expect(saved).toEqual({ ...body, bookedAt });
   });
+
+  it('should keep the booking total at the old price if the event price changes later', async () => {
+    const { token } = await createCustomer();
+    const event = await createEvent(49.95);
+    const { body } = await bookTickets(token, event.id, 2).expect(201);
+    expect(body.totalPrice).toBe(99.90);
+
+    await db.event.update({ where: { id: event.id }, data: { ticketPrice: 75 } });
+
+    const saved = await db.booking.findUniqueOrThrow({ where: { id: body.id } });
+    expect(saved.totalPrice).toBe(99.90);
+  });
 });
