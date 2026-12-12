@@ -54,4 +54,19 @@ describe('SignUpPage', () => {
       ['/api/auth/login', '{"email":"asha@example.com","password":"front-row-7"}'],
     ]);
   });
+
+  it('should disable the button and clear the previous error while trying again', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: 'Email already in use' }, { status: 409 }));
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+
+    await submitSignUp();
+    await screen.findByRole('alert');
+    const button = screen.getByRole<HTMLButtonElement>('button');
+    expect(button.disabled).toBe(false);
+
+    await userEvent.click(button);
+
+    expect(button.disabled).toBe(true);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });
