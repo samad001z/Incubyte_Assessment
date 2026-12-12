@@ -1,10 +1,8 @@
-import { Prisma } from '@prisma/client';
 import { compare, hash } from 'bcryptjs';
 import { sign } from 'jsonwebtoken';
 import { AppError } from '../lib/AppError';
 import { db } from '../lib/prisma';
-
-const UNIQUE_CONSTRAINT_ERROR = 'P2002';
+import { isUniqueConstraintError } from '../lib/prismaErrors';
 
 type RegistrationDetails = {
   name: string;
@@ -24,12 +22,7 @@ export async function registerUser({ name, email, password }: RegistrationDetail
       select: { id: true, name: true, email: true, role: true },
     });
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === UNIQUE_CONSTRAINT_ERROR &&
-      Array.isArray(error.meta?.target) &&
-      error.meta.target.includes('email')
-    ) {
+    if (isUniqueConstraintError(error, 'email')) {
       throw new AppError(409, 'Email already in use');
     }
     throw error;

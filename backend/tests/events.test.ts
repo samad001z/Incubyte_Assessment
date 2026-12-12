@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app';
+import type { EventDetails } from '../src/validators/event.validator';
 import { db } from './database';
 
 function createToken(userId: number) {
@@ -39,6 +40,13 @@ function eventFixture(name: string, days: number) {
 
 function fetchEvents(token: string) {
   return request(app).get('/api/events').set('Authorization', `Bearer ${token}`);
+}
+
+function postEvent(token: string, event: Partial<EventDetails>) {
+  return request(app)
+    .post('/api/events')
+    .set('Authorization', `Bearer ${token}`)
+    .send(event);
 }
 
 describe('Events: GET /api/events', () => {
@@ -97,11 +105,7 @@ describe('Events: POST /api/events (admin only)', () => {
     const token = await createAdminToken();
     const event = { eventCode: 'JAZZ-007', ...concertDetails() };
 
-    const response = await request(app)
-      .post('/api/events')
-      .set('Authorization', `Bearer ${token}`)
-      .send(event)
-      .expect(201);
+    const response = await postEvent(token, event).expect(201);
 
     expect(response.body).toMatchObject({ id: expect.any(Number), ...event });
     const saved = await db.event.findUnique({ where: { id: response.body.id } });
@@ -111,11 +115,7 @@ describe('Events: POST /api/events (admin only)', () => {
   it('should reject event creation without an event code', async () => {
     const token = await createAdminToken();
 
-    const response = await request(app)
-      .post('/api/events')
-      .set('Authorization', `Bearer ${token}`)
-      .send(concertDetails())
-      .expect(400);
+    const response = await postEvent(token, concertDetails()).expect(400);
 
     expect(response.body.error).toMatch(/\S/);
     expect(await db.event.count()).toBe(0);
@@ -127,11 +127,7 @@ describe('Events: POST /api/events (admin only)', () => {
       const token = await createAdminToken();
       const event = { ...concertDetails(), eventCode: 'JAZZ-007' };
 
-      const response = await request(app)
-        .post('/api/events')
-        .set('Authorization', `Bearer ${token}`)
-        .send({ ...event, [field]: undefined })
-        .expect(400);
+      const response = await postEvent(token, { ...event, [field]: undefined }).expect(400);
 
       expect(response.body.error).toMatch(/\S/);
       expect(await db.event.count()).toBe(0);
@@ -142,11 +138,7 @@ describe('Events: POST /api/events (admin only)', () => {
     const token = await createAdminToken();
     const event = { ...eventFixture('Jazz Night', 1), eventCode: 'JAZZ-001' };
 
-    const response = await request(app)
-      .post('/api/events')
-      .set('Authorization', `Bearer ${token}`)
-      .send(event)
-      .expect(201);
+    const response = await postEvent(token, event).expect(201);
 
     expect(response.body).toMatchObject({ id: expect.any(Number), ...event });
     const saved = await db.event.findUnique({ where: { id: response.body.id } });
@@ -158,11 +150,7 @@ describe('Events: POST /api/events (admin only)', () => {
     const event = { ...concertDetails(), eventCode: 'JAZZ-007' };
     const original = await db.event.create({ data: event });
 
-    const response = await request(app)
-      .post('/api/events')
-      .set('Authorization', `Bearer ${token}`)
-      .send({ ...event, name: 'Another Concert' })
-      .expect(409);
+    const response = await postEvent(token, { ...event, name: 'Another Concert' }).expect(409);
 
     expect(response.body).toEqual({ error: 'Event code already in use' });
     expect(await db.event.findMany()).toEqual([original]);
