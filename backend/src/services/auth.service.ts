@@ -29,6 +29,13 @@ export async function registerUser({ name, email, password }: RegistrationDetail
   }
 }
 
+export function getUserProfile(id: number) {
+  return db.user.findUniqueOrThrow({
+    where: { id },
+    select: { id: true, name: true, email: true, role: true },
+  });
+}
+
 export async function loginUser(email: string, password: string) {
   const user = await db.user.findUnique({ where: { email } });
   if (!user || !(await compare(password, user.passwordHash))) {

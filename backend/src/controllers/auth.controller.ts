@@ -1,5 +1,9 @@
 import type { Request, Response } from 'express';
-import { loginUser, registerUser } from '../services/auth.service';
+import { getUserProfile, loginUser, registerUser } from '../services/auth.service';
+
+export async function getMe(req: Request, res: Response) {
+  res.json(await getUserProfile(req.userId!));
+}
 
 export async function register(req: Request, res: Response) {
   const { name, email, password } = req.body;
