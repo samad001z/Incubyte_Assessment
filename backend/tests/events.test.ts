@@ -176,6 +176,23 @@ describe('Events: GET /api/events/search', () => {
     ]);
   });
 
+  it('should filter events by price range', async () => {
+    await db.event.createMany({
+      data: [
+        { ...eventFixture('Below', 7), ticketPrice: 99.99 },
+        { ...eventFixture('Minimum', 7), ticketPrice: 100 },
+        { ...eventFixture('Middle', 7), ticketPrice: 150 },
+        { ...eventFixture('Maximum', 7), ticketPrice: 200.5 },
+        { ...eventFixture('Above', 7), ticketPrice: 200.51 },
+        { ...eventFixture('Past', -1), ticketPrice: 150 },
+      ],
+    });
+
+    expect(await searchNames({ minPrice: 100, maxPrice: 200.5 })).toEqual([
+      'Maximum', 'Middle', 'Minimum',
+    ]);
+  });
+
   it('should search events by name', async () => {
     const token = await createUserToken();
     const first = await createTestEvent(eventFixture('Jazz Night', 7));
