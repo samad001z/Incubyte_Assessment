@@ -2,7 +2,7 @@ import request from 'supertest';
 import app from '../src/app';
 import { db } from './database';
 import { createUserToken } from './helpers/auth';
-import { bookTickets, createBookingEvent, setupBooking } from './helpers/bookings';
+import { bookTickets, createBookingEvent, setupBooking, setupConfirmedBooking } from './helpers/bookings';
 import { createTestEvent, eventFixture, getAvailableSeats } from './helpers/events';
 
 describe('Bookings: POST /api/events/:id/book', () => {
@@ -161,8 +161,7 @@ function cancelBooking(token: string, bookingId: number) {
 
 describe('Bookings: POST /api/bookings/:id/cancel', () => {
   it('should allow a user to cancel their own booking before the event starts', async () => {
-    const { token, event } = await setupBooking();
-    const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+    const { token, booking } = await setupConfirmedBooking();
 
     const response = await cancelBooking(token, booking.id).expect(200);
 
@@ -170,8 +169,7 @@ describe('Bookings: POST /api/bookings/:id/cancel', () => {
   });
 
   it('should mark the booking as cancelled and return its tickets to available seats', async () => {
-    const { token, event } = await setupBooking();
-    const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+    const { token, event, booking } = await setupConfirmedBooking();
     const before = await getAvailableSeats(event.id);
 
     await cancelBooking(token, booking.id).expect(200);
@@ -183,8 +181,7 @@ describe('Bookings: POST /api/bookings/:id/cancel', () => {
   });
 
   it('should prevent a user from cancelling another user\'s booking', async () => {
-    const { token, event } = await setupBooking();
-    const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+    const { event, booking } = await setupConfirmedBooking();
     const otherToken = await createUserToken();
     const before = await getAvailableSeats(event.id);
 
@@ -197,8 +194,7 @@ describe('Bookings: POST /api/bookings/:id/cancel', () => {
   });
 
   it('should prevent cancellation if the event has already started', async () => {
-    const { token, event } = await setupBooking();
-    const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+    const { token, event, booking } = await setupConfirmedBooking();
     await db.event.update({
       where: { id: event.id },
       data: { date: new Date(Date.now() - 60_000) },
@@ -214,8 +210,7 @@ describe('Bookings: POST /api/bookings/:id/cancel', () => {
   });
 
   it('should prevent cancelling an already cancelled booking', async () => {
-    const { token, event } = await setupBooking();
-    const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+    const { token, event, booking } = await setupConfirmedBooking();
     await cancelBooking(token, booking.id).expect(200);
     const afterFirst = await getAvailableSeats(event.id);
 

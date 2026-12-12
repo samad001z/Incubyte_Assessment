@@ -4,6 +4,8 @@ import { db } from '../lib/prisma';
 import { validateTicketCount } from '../validators/booking.validator';
 
 const PRICE_DECIMAL_PLACES = 2;
+const CONFIRMED = 'CONFIRMED';
+const CANCELLED = 'CANCELLED';
 
 function calculateTotalPrice(ticketPrice: number, tickets: number) {
   return new Prisma.Decimal(ticketPrice).times(tickets).toDecimalPlaces(PRICE_DECIMAL_PLACES);
@@ -31,25 +33,30 @@ export function listUserBookings(userId: number) {
   });
 }
 
+async function getCancellableBooking(tx: Prisma.TransactionClient, userId: number, id: number) {
+  const bookingWithEvent = await tx.booking.findUnique({
+    where: { id },
+    include: { event: { select: { date: true } } },
+  });
+  if (!bookingWithEvent) {
+    throw new AppError(404, 'Booking not found');
+  }
+  const { event, ...booking } = bookingWithEvent;
+  if (booking.userId !== userId) {
+    throw new AppError(403, 'You can only cancel your own bookings');
+  }
+  if (event.date <= new Date()) {
+    throw new AppError(400, 'Cannot cancel after the event has started');
+  }
+  return booking;
+}
+
 export function cancelBooking(userId: number, id: number) {
   return db.$transaction(async (tx) => {
-    const result = await tx.booking.findUnique({
-      where: { id },
-      include: { event: { select: { date: true } } },
-    });
-    if (!result) {
-      throw new AppError(404, 'Booking not found');
-    }
-    const { event, ...booking } = result;
-    if (booking.userId !== userId) {
-      throw new AppError(403, 'You can only cancel your own bookings');
-    }
-    if (event.date <= new Date()) {
-      throw new AppError(400, 'Cannot cancel after the event has started');
-    }
+    const booking = await getCancellableBooking(tx, userId, id);
     const { count } = await tx.booking.updateMany({
-      where: { id, status: 'CONFIRMED' },
-      data: { status: 'CANCELLED' },
+      where: { id, status: CONFIRMED },
+      data: { status: CANCELLED },
     });
     if (count === 0) {
       throw new AppError(400, 'Booking is already cancelled');
@@ -58,7 +65,7 @@ export function cancelBooking(userId: number, id: number) {
       where: { id: booking.eventId },
       data: { seatsAvailable: { increment: booking.tickets } },
     });
-    return { ...booking, status: 'CANCELLED' };
+    return { ...booking, status: CANCELLED };
   });
 }
 

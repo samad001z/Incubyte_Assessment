@@ -24,3 +24,9 @@ export async function setupBooking(ticketPrice?: number) {
   const event = await createBookingEvent(ticketPrice);
   return { user, token, event };
 }
+
+export async function setupConfirmedBooking() {
+  const { token, event } = await setupBooking();
+  const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+  return { token, event, booking };
+}
