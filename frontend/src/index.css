@@ -1,1 +1,31 @@
 @import "tailwindcss";
+@import "@fontsource-variable/league-gothic";
+@import "@fontsource-variable/schibsted-grotesk";
+
+@theme {
+  --font-poster: "League Gothic Variable", "Arial Narrow", sans-serif;
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+
+  --color-house: #0f0a0b; /* the dark room: page background */
+  --color-aisle: #1d1416; /* fields and raised surfaces */
+  --color-rail: #846e71; /* borders */
+  --color-dust: #b3a3a4; /* secondary text */
+  --color-lamp: #f4ecdc; /* projector light: primary text */
+  --color-velvet: #c4122f; /* curtain red: actions only */
+  --color-velvet-deep: #a50e27;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-house font-sans text-lamp antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lamp);
+    outline-offset: 3px;
+  }
+}
