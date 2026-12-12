@@ -34,15 +34,38 @@ export function ActionDialog({ title, submitLabel, action, onDone, onClose, chil
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby="action-title" onClose={onClose}>
-      <h2 id="action-title">{title}</h2>
-      <form onSubmit={handleSubmit}>
+    <dialog
+      ref={dialog}
+      aria-labelledby="action-title"
+      onClose={onClose}
+      className="m-auto w-[min(26rem,calc(100vw-2rem))] border border-rail bg-house p-6 text-lamp backdrop:bg-house/90 sm:p-8"
+    >
+      <h2 id="action-title" className="font-poster text-5xl leading-[0.92] uppercase">
+        {title}
+      </h2>
+      <form onSubmit={handleSubmit} className="mt-4 grid gap-5">
         {children}
-        {error && <p role="alert">{error}</p>}
-        <button type="button" onClick={() => dialog.current!.close()}>
-          Cancel
-        </button>
-        <button type="submit" disabled={pending}>{submitLabel}</button>
+
+        {/* Space is kept for the message so the buttons do not jump when it appears. */}
+        <div className="-my-2 min-h-5 text-sm text-red-300">{error && <p role="alert">{error}</p>}</div>
+
+        {/* Cancel comes first so it, not the action, has focus when a dialog has no fields. */}
+        <div className="flex justify-end gap-3">
+          <button
+            type="button"
+            onClick={() => dialog.current!.close()}
+            className="h-12 px-5 text-dust transition-colors hover:text-lamp"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={pending}
+            className="h-12 bg-velvet px-6 font-semibold transition-colors hover:bg-velvet-deep active:translate-y-px disabled:cursor-wait disabled:bg-aisle disabled:text-dust"
+          >
+            {submitLabel}
+          </button>
+        </div>
       </form>
     </dialog>
   );

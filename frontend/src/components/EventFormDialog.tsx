@@ -84,20 +84,20 @@ export function EventFormDialog({ event, onSaved, onClose }: EventFormDialogProp
         {/* Space is kept for the message so the buttons do not jump when it appears. */}
         <div className="-my-2 min-h-5 text-sm text-red-300 sm:col-span-2">{error && <p role="alert">{error}</p>}</div>
 
-        <div className="flex gap-3 sm:col-span-2">
-          <button
-            type="submit"
-            disabled={pending}
-            className="h-12 bg-velvet px-8 font-semibold transition-colors hover:bg-velvet-deep active:translate-y-px disabled:cursor-wait disabled:bg-aisle disabled:text-dust"
-          >
-            {pending ? 'Saving' : 'Save event'}
-          </button>
+        <div className="flex justify-end gap-3 sm:col-span-2">
           <button
             type="button"
             onClick={() => dialog.current!.close()}
             className="h-12 px-5 text-dust transition-colors hover:text-lamp"
           >
             Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={pending}
+            className="h-12 bg-velvet px-8 font-semibold transition-colors hover:bg-velvet-deep active:translate-y-px disabled:cursor-wait disabled:bg-aisle disabled:text-dust"
+          >
+            {pending ? 'Saving' : 'Save event'}
           </button>
         </div>
       </form>

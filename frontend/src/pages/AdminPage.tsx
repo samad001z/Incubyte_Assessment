@@ -8,6 +8,9 @@ import { api } from '../lib/api';
 const redButton =
   'h-11 bg-velvet px-6 font-semibold transition-colors hover:bg-velvet-deep active:translate-y-px';
 
+const rowButton =
+  'p-3 font-medium underline decoration-rail underline-offset-4 transition-colors hover:decoration-lamp';
+
 export function AdminPage() {
   const [events, setEvents] = useState<EventInfo[]>();
   const [error, setError] = useState('');
@@ -52,8 +55,8 @@ export function AdminPage() {
           onDone={loadEvents}
           onClose={() => setRestocking(undefined)}
         >
-          <p>
-            {restocking.name} has {restocking.seatsAvailable} left.
+          <p className="wrap-anywhere text-dust">
+            Seats left for {restocking.name}: {restocking.seatsAvailable}
           </p>
           <Field label="Seats to add" name="seats" type="number" min="1" required />
         </ActionDialog>
@@ -66,7 +69,7 @@ export function AdminPage() {
           onDone={loadEvents}
           onClose={() => setDeleting(undefined)}
         >
-          <p>Delete {deleting.name}? This cannot be undone.</p>
+          <p className="wrap-anywhere text-dust">Delete {deleting.name}? This cannot be undone.</p>
         </ActionDialog>
       )}
     </main>
@@ -119,7 +122,7 @@ function EventTable({ events, error, onRetry, onEdit, onAddSeats, onDelete }: Ev
   // On narrow screens the table scrolls sideways under a fixed name column. It takes focus so arrow keys can scroll it.
   return (
     <div role="region" aria-label="Upcoming events" tabIndex={0} className="overflow-x-auto border-t border-rail">
-      <table className="w-full min-w-4xl text-left text-sm">
+      <table className="w-full min-w-5xl text-left text-sm">
         <thead className="text-dust">
           <tr className="*:px-3 *:py-3 *:font-medium">
             <th scope="col" className="sticky left-0 bg-house">
@@ -135,7 +138,9 @@ function EventTable({ events, error, onRetry, onEdit, onAddSeats, onDelete }: Ev
               Seats left
             </th>
             <th scope="col">Code</th>
-            <th scope="col">Actions</th>
+            <th scope="col" className="w-0">
+              Actions
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -143,7 +148,7 @@ function EventTable({ events, error, onRetry, onEdit, onAddSeats, onDelete }: Ev
             <tr key={event.id} className="group border-t border-rail/40 *:px-3 *:py-3.5 hover:bg-aisle">
               <th
                 scope="row"
-                className="sticky left-0 max-w-40 bg-house text-base font-semibold wrap-anywhere group-hover:bg-aisle sm:max-w-72"
+                className="sticky left-0 max-w-32 bg-house text-base font-semibold wrap-anywhere group-hover:bg-aisle sm:max-w-72"
               >
                 {event.name}
               </th>
@@ -153,14 +158,29 @@ function EventTable({ events, error, onRetry, onEdit, onAddSeats, onDelete }: Ev
               <td className="text-right">{price.format(event.ticketPrice)}</td>
               <td className="text-right tabular-nums">{event.seatsAvailable}</td>
               <td className="whitespace-nowrap text-dust">{event.eventCode}</td>
-              <td className="whitespace-nowrap">
-                <button type="button" aria-label={`Edit ${event.name}`} onClick={() => onEdit(event)}>
+              <td className="py-1! pl-0! whitespace-nowrap">
+                <button
+                  type="button"
+                  aria-label={`Edit ${event.name}`}
+                  onClick={() => onEdit(event)}
+                  className={rowButton}
+                >
                   Edit
                 </button>
-                <button type="button" aria-label={`Add seats to ${event.name}`} onClick={() => onAddSeats(event)}>
+                <button
+                  type="button"
+                  aria-label={`Add seats to ${event.name}`}
+                  onClick={() => onAddSeats(event)}
+                  className={rowButton}
+                >
                   Add seats
                 </button>
-                <button type="button" aria-label={`Delete ${event.name}`} onClick={() => onDelete(event)}>
+                <button
+                  type="button"
+                  aria-label={`Delete ${event.name}`}
+                  onClick={() => onDelete(event)}
+                  className={rowButton}
+                >
                   Delete
                 </button>
               </td>
