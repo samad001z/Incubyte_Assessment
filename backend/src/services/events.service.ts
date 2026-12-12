@@ -30,8 +30,15 @@ export async function updateEvent(id: number, data: EventDetails) {
   }
 }
 
-export function deleteEvent(id: number) {
-  return db.event.delete({ where: { id } });
+export async function deleteEvent(id: number) {
+  try {
+    return await db.event.delete({ where: { id } });
+  } catch (error) {
+    if (isRecordNotFoundError(error)) {
+      throw new AppError(404, 'Event not found');
+    }
+    throw error;
+  }
 }
 
 export function listEvents() {
