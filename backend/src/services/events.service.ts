@@ -1,6 +1,6 @@
 import { AppError } from '../lib/AppError';
 import { db } from '../lib/prisma';
-import { isUniqueConstraintError } from '../lib/prismaErrors';
+import { isRecordNotFoundError, isUniqueConstraintError } from '../lib/prismaErrors';
 import { type EventDetails, validateEventDetails } from '../validators/event.validator';
 
 function handleEventCodeConflict(error: unknown): never {
@@ -23,6 +23,9 @@ export async function updateEvent(id: number, data: EventDetails) {
   try {
     return await db.event.update({ where: { id }, data });
   } catch (error) {
+    if (isRecordNotFoundError(error)) {
+      throw new AppError(404, 'Event not found');
+    }
     handleEventCodeConflict(error);
   }
 }
