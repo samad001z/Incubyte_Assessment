@@ -152,3 +152,20 @@ describe('Bookings: GET /api/bookings/me', () => {
     expect(response.body.map((booking: { id: number }) => booking.id)).toEqual([own.id]);
   });
 });
+
+function cancelBooking(token: string, bookingId: number) {
+  return request(app)
+    .post(`/api/bookings/${bookingId}/cancel`)
+    .set('Authorization', `Bearer ${token}`);
+}
+
+describe('Bookings: POST /api/bookings/:id/cancel', () => {
+  it('should allow a user to cancel their own booking before the event starts', async () => {
+    const { token, event } = await setupBooking();
+    const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+
+    const response = await cancelBooking(token, booking.id).expect(200);
+
+    expect(response.body).toEqual({ ...booking, status: 'CANCELLED' });
+  });
+});

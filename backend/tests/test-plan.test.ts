@@ -4,7 +4,6 @@
 
 describe('Event Ticket Booking System', () => {
   describe('Bookings: POST /api/bookings/:id/cancel', () => {
-    it.todo('should allow a user to cancel their own booking before the event starts');
     it.todo('should mark the booking as cancelled and return its tickets to available seats');
     it.todo('should prevent a user from cancelling another user\'s booking');
     it.todo('should prevent cancellation if the event has already started');
