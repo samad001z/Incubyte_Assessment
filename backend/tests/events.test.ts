@@ -327,4 +327,14 @@ describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
     const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
     expect(saved.seatsAvailable).toBe(event.seatsAvailable);
   });
+
+  it('should return 404 when adding seats to a non-existent event', async () => {
+    const token = await createAdminToken();
+    const missingId = 1;
+
+    const response = await addSeats(token, missingId, 50).expect(404);
+
+    expect(response.body).toEqual({ error: 'Event not found' });
+    expect(await db.event.count()).toBe(0);
+  });
 });

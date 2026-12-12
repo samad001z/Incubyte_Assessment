@@ -11,10 +11,6 @@ describe('Event Ticket Booking System', () => {
     it.todo('should filter events by price range');
   });
 
-  describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
-    it.todo('should return 404 when adding seats to a non-existent event');
-  });
-
   describe('Bookings: POST /api/events/:id/book', () => {
     it.todo('should require a token to book tickets');
     it.todo('should book tickets and reduce available seats by the requested count');
