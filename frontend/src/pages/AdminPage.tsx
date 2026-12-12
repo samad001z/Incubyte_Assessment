@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { EventFormDialog } from '../components/EventFormDialog';
 import { type EventInfo, price, when } from '../components/EventTicket';
 import { api } from '../lib/api';
 
 export function AdminPage() {
   const [events, setEvents] = useState<EventInfo[]>();
-
   const [error, setError] = useState('');
+  const [adding, setAdding] = useState(false);
 
   function loadEvents() {
     setError('');
@@ -17,11 +18,25 @@ export function AdminPage() {
 
   useEffect(loadEvents, []);
 
+  return (
+    <main>
+      <button type="button" onClick={() => setAdding(true)}>
+        Add event
+      </button>
+      <EventTable events={events} error={error} onRetry={loadEvents} />
+      {adding && <EventFormDialog onSaved={loadEvents} onClose={() => setAdding(false)} />}
+    </main>
+  );
+}
+
+type EventTableProps = { events: EventInfo[] | undefined; error: string; onRetry: () => void };
+
+function EventTable({ events, error, onRetry }: EventTableProps) {
   if (error) {
     return (
       <>
         <p role="alert">{error}</p>
-        <button type="button" onClick={loadEvents}>
+        <button type="button" onClick={onRetry}>
           Try again
         </button>
       </>
