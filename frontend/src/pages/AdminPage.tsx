@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { ActionDialog } from '../components/ActionDialog';
 import { EventFormDialog } from '../components/EventFormDialog';
 import { type EventInfo, price, when } from '../components/EventTicket';
+import { Field } from '../components/Field';
 import { api } from '../lib/api';
 
 const redButton =
@@ -10,6 +12,7 @@ export function AdminPage() {
   const [events, setEvents] = useState<EventInfo[]>();
   const [error, setError] = useState('');
   const [form, setForm] = useState<{ event?: EventInfo }>();
+  const [restocking, setRestocking] = useState<EventInfo>();
 
   function loadEvents() {
     setError('');
@@ -29,8 +32,30 @@ export function AdminPage() {
           Add event
         </button>
       </div>
-      <EventTable events={events} error={error} onRetry={loadEvents} onEdit={(event) => setForm({ event })} />
+      <EventTable
+        events={events}
+        error={error}
+        onRetry={loadEvents}
+        onEdit={(event) => setForm({ event })}
+        onAddSeats={setRestocking}
+      />
       {form && <EventFormDialog event={form.event} onSaved={loadEvents} onClose={() => setForm(undefined)} />}
+      {restocking && (
+        <ActionDialog
+          title="Add seats"
+          submitLabel="Add seats"
+          action={(data) =>
+            api(`/events/${restocking.id}/add-seats`, { method: 'POST', body: { seats: Number(data.get('seats')) } })
+          }
+          onDone={loadEvents}
+          onClose={() => setRestocking(undefined)}
+        >
+          <p>
+            {restocking.name} has {restocking.seatsAvailable} left.
+          </p>
+          <Field label="Seats to add" name="seats" type="number" />
+        </ActionDialog>
+      )}
     </main>
   );
 }
@@ -40,9 +65,10 @@ type EventTableProps = {
   error: string;
   onRetry: () => void;
   onEdit: (event: EventInfo) => void;
+  onAddSeats: (event: EventInfo) => void;
 };
 
-function EventTable({ events, error, onRetry, onEdit }: EventTableProps) {
+function EventTable({ events, error, onRetry, onEdit, onAddSeats }: EventTableProps) {
   if (error) {
     return (
       <div className="border-t border-rail pt-6">
@@ -116,6 +142,9 @@ function EventTable({ events, error, onRetry, onEdit }: EventTableProps) {
               <td className="whitespace-nowrap">
                 <button type="button" aria-label={`Edit ${event.name}`} onClick={() => onEdit(event)}>
                   Edit
+                </button>
+                <button type="button" aria-label={`Add seats to ${event.name}`} onClick={() => onAddSeats(event)}>
+                  Add seats
                 </button>
               </td>
             </tr>
