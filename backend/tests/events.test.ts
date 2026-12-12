@@ -79,6 +79,44 @@ describe('Events: GET /api/events', () => {
 });
 
 describe('Events: POST /api/events (admin only)', () => {
+  function concertDetails() {
+    return {
+      ...eventFixture('Jazz Night', 7),
+      venue: 'City Auditorium',
+      category: 'concert',
+      ticketPrice: 499.5,
+      seatsAvailable: 120,
+    };
+  }
+
+  it('should save all event details when admin creates an event', async () => {
+    const token = await createAdminToken();
+    const event = { eventCode: 'JAZZ-007', ...concertDetails() };
+
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${token}`)
+      .send(event)
+      .expect(201);
+
+    expect(response.body).toMatchObject({ id: expect.any(Number), ...event });
+    const saved = await db.event.findUnique({ where: { id: response.body.id } });
+    expect(saved).toMatchObject({ ...event, date: new Date(event.date) });
+  });
+
+  it('should reject event creation without an event code', async () => {
+    const token = await createAdminToken();
+
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${token}`)
+      .send(concertDetails())
+      .expect(400);
+
+    expect(response.body.error).toMatch(/\S/);
+    expect(await db.event.count()).toBe(0);
+  });
+
   it('should allow admin to add a new event with a unique event code', async () => {
     const token = await createAdminToken();
     const event = { ...eventFixture('Jazz Night', 1), eventCode: 'JAZZ-001' };
