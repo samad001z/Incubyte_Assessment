@@ -51,4 +51,18 @@ describe('LoginPage', () => {
     expect(url).toBe('/api/auth/login');
     expect(init?.body).toBe('{"email":"asha@example.com","password":"front-row-7"}');
   });
+
+  it('should disable the button while logging in and enable it again after an error', async () => {
+    let respond!: (response: Response) => void;
+    fetchMock.mockReturnValue(new Promise((resolve) => (respond = resolve)));
+
+    await submitLogin();
+
+    const button = screen.getByRole<HTMLButtonElement>('button');
+    expect(button.disabled).toBe(true);
+
+    respond(Response.json({ error: 'Invalid credentials' }, { status: 401 }));
+    await screen.findByRole('alert');
+    expect(button.disabled).toBe(false);
+  });
 });
