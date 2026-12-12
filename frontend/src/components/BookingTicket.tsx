@@ -33,10 +33,19 @@ export function BookingTicket({ booking, onCancelled }: BookingTicketProps) {
 
 function CancelControls({ bookingId, onCancelled }: { bookingId: number; onCancelled: () => void }) {
   const [step, setStep] = useState<'idle' | 'asking' | 'kept'>('idle');
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
   async function cancel() {
-    await api(`/bookings/${bookingId}/cancel`, { method: 'POST' });
-    onCancelled();
+    setError('');
+    setPending(true);
+    try {
+      await api(`/bookings/${bookingId}/cancel`, { method: 'POST' });
+      onCancelled();
+    } catch (failure) {
+      setError((failure as Error).message);
+      setPending(false);
+    }
   }
 
   // Focus moves with the buttons, so keyboard users are not dropped back to the top of the page.
@@ -50,11 +59,12 @@ function CancelControls({ bookingId, onCancelled }: { bookingId: number; onCance
 
   return (
     <>
-      <button type="button" autoFocus onClick={() => setStep('kept')}>
+      {error && <p role="alert">{error}</p>}
+      <button type="button" autoFocus disabled={pending} onClick={() => setStep('kept')}>
         Keep it
       </button>
-      <button type="button" onClick={cancel}>
-        Yes, cancel
+      <button type="button" disabled={pending} onClick={cancel}>
+        {pending ? 'Cancelling' : 'Yes, cancel'}
       </button>
     </>
   );
