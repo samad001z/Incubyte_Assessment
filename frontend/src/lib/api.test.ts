@@ -1,0 +1,45 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from './api';
+
+const fetchMock = vi.fn<typeof fetch>();
+
+function lastRequest() {
+  const [url, init] = fetchMock.mock.lastCall!;
+  return { url, method: init?.method, body: init?.body, headers: new Headers(init?.headers) };
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  fetchMock.mockReset();
+  localStorage.clear();
+});
+
+describe('api', () => {
+  it('should request the path under /api and return the parsed JSON', async () => {
+    fetchMock.mockResolvedValue(Response.json([{ id: 1, name: 'Jazz Night' }]));
+
+    await expect(api('/events')).resolves.toEqual([{ id: 1, name: 'Jazz Night' }]);
+    expect(lastRequest().url).toBe('/api/events');
+  });
+
+  it('should attach the stored token as a Bearer token', async () => {
+    localStorage.setItem('token', 'abc.def.ghi');
+    fetchMock.mockResolvedValue(Response.json([]));
+
+    await api('/events');
+
+    expect(lastRequest().headers.get('Authorization')).toBe('Bearer abc.def.ghi');
+  });
+
+  it('should not send an Authorization header when logged out', async () => {
+    fetchMock.mockResolvedValue(Response.json({ token: 'new' }));
+
+    await api('/auth/login');
+
+    expect(lastRequest().headers.has('Authorization')).toBe(false);
+  });
+});
