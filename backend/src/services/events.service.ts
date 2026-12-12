@@ -41,6 +41,13 @@ export async function deleteEvent(id: number) {
   }
 }
 
+export function incrementSeats(id: number, seats: number) {
+  return db.event.update({
+    where: { id },
+    data: { seatsAvailable: { increment: seats } },
+  });
+}
+
 export function listEvents() {
   return db.event.findMany({
     where: { date: { gte: new Date() } },

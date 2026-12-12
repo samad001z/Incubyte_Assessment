@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { createEvent, deleteEvent, listEvents, updateEvent } from '../services/events.service';
+import { createEvent, deleteEvent, incrementSeats, listEvents, updateEvent } from '../services/events.service';
 import type { EventDetails } from '../validators/event.validator';
 
 function getEventDetails(req: Request): EventDetails {
@@ -24,4 +24,9 @@ export async function editEvent(req: Request, res: Response) {
 export async function removeEvent(req: Request, res: Response) {
   await deleteEvent(Number(req.params.id));
   res.status(204).end();
+}
+
+export async function addSeats(req: Request, res: Response) {
+  const event = await incrementSeats(Number(req.params.id), req.body.seats);
+  res.json(event);
 }
