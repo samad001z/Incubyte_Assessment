@@ -1,29 +1,7 @@
-import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app';
 import { db } from './database';
-
-function createEvent(ticketPrice = 49.95) {
-  return db.event.create({
-    data: {
-      eventCode: 'JAZZ-001',
-      name: 'Jazz Night',
-      venue: 'City Auditorium',
-      category: 'concert',
-      date: new Date(Date.now() + 86_400_000),
-      ticketPrice,
-      seatsAvailable: 10,
-    },
-  });
-}
-
-async function createCustomer() {
-  const user = await db.user.create({
-    data: { name: 'Asha Rao', email: 'asha@example.com', passwordHash: 'unused' },
-  });
-  const token = sign({ sub: String(user.id) }, process.env.JWT_SECRET!);
-  return { user, token };
-}
+import { createBookingEvent, setupBooking } from './helpers/bookings';
 
 function bookTickets(token: string, eventId: number, tickets: number) {
   return request(app)
@@ -34,7 +12,7 @@ function bookTickets(token: string, eventId: number, tickets: number) {
 
 describe('Bookings: POST /api/events/:id/book', () => {
   it('should require a token to book tickets', async () => {
-    const event = await createEvent();
+    const event = await createBookingEvent();
     const response = await request(app)
       .post(`/api/events/${event.id}/book`)
       .send({ tickets: 2 })
@@ -44,8 +22,7 @@ describe('Bookings: POST /api/events/:id/book', () => {
   });
 
   it('should book tickets and reduce available seats by the requested count', async () => {
-    const { token } = await createCustomer();
-    const event = await createEvent();
+    const { token, event } = await setupBooking();
 
     const response = await bookTickets(token, event.id, 2).expect(201);
 
@@ -55,8 +32,7 @@ describe('Bookings: POST /api/events/:id/book', () => {
   });
 
   it('should store the booking with user, event, ticket count, total price, timestamp and confirmed status', async () => {
-    const { user, token } = await createCustomer();
-    const event = await createEvent(12.347);
+    const { user, token, event } = await setupBooking(12.347);
     const started = Date.now();
 
     const { body } = await bookTickets(token, event.id, 2).expect(201);
@@ -78,8 +54,7 @@ describe('Bookings: POST /api/events/:id/book', () => {
   });
 
   it('should keep the booking total at the old price if the event price changes later', async () => {
-    const { token } = await createCustomer();
-    const event = await createEvent(49.95);
+    const { token, event } = await setupBooking(49.95);
     const { body } = await bookTickets(token, event.id, 2).expect(201);
     expect(body.totalPrice).toBe(99.90);
 

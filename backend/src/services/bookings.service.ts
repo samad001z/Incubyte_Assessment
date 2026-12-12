@@ -1,6 +1,12 @@
 import { Prisma } from '@prisma/client';
 import { db } from '../lib/prisma';
 
+const PRICE_DECIMAL_PLACES = 2;
+
+function calculateTotalPrice(ticketPrice: number, tickets: number) {
+  return new Prisma.Decimal(ticketPrice).times(tickets).toDecimalPlaces(PRICE_DECIMAL_PLACES);
+}
+
 export function createBooking(userId: number, eventId: number, tickets: number) {
   return db.$transaction(async (tx) => {
     const event = await tx.event.update({
@@ -8,7 +14,7 @@ export function createBooking(userId: number, eventId: number, tickets: number) 
       data: { seatsAvailable: { decrement: tickets } },
       select: { ticketPrice: true },
     });
-    const totalPrice = new Prisma.Decimal(event.ticketPrice).times(tickets).toDecimalPlaces(2);
+    const totalPrice = calculateTotalPrice(event.ticketPrice, tickets);
     return tx.booking.create({
       data: { userId, eventId, tickets, totalPrice: totalPrice.toNumber(), bookedAt: new Date() },
     });

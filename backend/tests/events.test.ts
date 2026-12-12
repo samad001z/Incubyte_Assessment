@@ -1,58 +1,10 @@
-import { randomUUID } from 'node:crypto';
 import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app';
 import type { EventDetails } from '../src/validators/event.validator';
 import { db } from './database';
-
-function createToken(userId: number) {
-  return sign({ sub: String(userId) }, process.env.JWT_SECRET!);
-}
-
-async function createAdminToken() {
-  const admin = await db.user.create({
-    data: {
-      name: 'Event Admin',
-      email: 'admin@example.com',
-      passwordHash: 'unused',
-      role: 'ADMIN',
-    },
-  });
-  return createToken(admin.id);
-}
-
-async function createUserToken() {
-  const user = await db.user.create({
-    data: {
-      name: 'Event Attendee',
-      email: 'attendee@example.com',
-      passwordHash: 'unused',
-      role: 'USER',
-    },
-  });
-  return createToken(user.id);
-}
-
-function daysFromNow(days: number) {
-  const dayMs = 24 * 60 * 60 * 1000;
-  return new Date(Date.now() + days * dayMs).toISOString();
-}
-
-function eventFixture(name: string, days: number) {
-  return {
-    eventCode: randomUUID(),
-    name,
-    venue: 'City Auditorium',
-    category: 'concert',
-    date: daysFromNow(days),
-    ticketPrice: 499.5,
-    seatsAvailable: 120,
-  };
-}
-
-function createTestEvent(data: EventDetails = eventFixture('Jazz Night', 7)) {
-  return db.event.create({ data });
-}
+import { createAdminToken, createToken, createUserToken } from './helpers/auth';
+import { createTestEvent, daysFromNow, eventFixture } from './helpers/events';
 
 function fetchEvents(token: string) {
   return request(app).get('/api/events').set('Authorization', `Bearer ${token}`);
