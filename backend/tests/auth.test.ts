@@ -29,4 +29,20 @@ describe('Auth: POST /api/auth/register', () => {
     expect(passwordHash).not.toBe(password);
     expect(await compare(password, passwordHash)).toBe(true);
   });
+
+  it('should reject registration if email is already in use', async () => {
+    const email = 'asha@example.com';
+
+    await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Asha Rao', email, password: 'TicketPass!42' })
+      .expect(201);
+
+    await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Dev Patel', email, password: 'AnotherPass!73' })
+      .expect(409);
+
+    expect(await db.user.count({ where: { email } })).toBe(1);
+  });
 });
