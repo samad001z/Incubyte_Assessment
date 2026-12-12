@@ -12,6 +12,10 @@ type RegistrationDetails = {
 };
 
 export async function registerUser({ name, email, password }: RegistrationDetails) {
+  if (email === undefined || password === undefined) {
+    throw new AppError(400, 'Email and password are required');
+  }
+
   const passwordHash = await hash(password, 10);
   try {
     return await db.user.create({
