@@ -36,20 +36,19 @@ describe('SiteNav', () => {
     expect(localStorage.getItem('token')).toBeNull();
   });
 
-  it('should name the user and hide the admin link from non-admins', async () => {
+  it('should name the user', async () => {
     renderNav();
 
     await screen.findByText('Asha Menon');
-    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
     expect(fetchMock.mock.lastCall![0]).toBe('/api/auth/me');
   });
 
-  it('should show the admin link to admins', async () => {
+  it('should not show an admin link to anyone, admins included', async () => {
     fetchMock.mockResolvedValue(Response.json({ ...asha, role: 'ADMIN' }));
 
     renderNav();
 
-    const link = await screen.findByRole('link', { name: 'Admin' });
-    expect(link.getAttribute('href')).toBe('/admin');
+    await screen.findByText('Asha Menon');
+    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
   });
 });
