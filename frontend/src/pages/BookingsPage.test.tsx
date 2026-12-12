@@ -44,4 +44,13 @@ describe('BookingsPage', () => {
     expect(screen.getByText('₹399')).toBeTruthy();
     expect(fetchMock.mock.lastCall![0]).toBe('/api/bookings/me');
   });
+
+  it('should point to the events page when there are no bookings', async () => {
+    fetchMock.mockResolvedValue(Response.json([]));
+
+    renderBookingsPage();
+
+    await screen.findByRole('heading', { level: 2, name: 'No bookings yet' });
+    expect(screen.getByRole('link', { name: 'Find an event' }).getAttribute('href')).toBe('/');
+  });
 });
