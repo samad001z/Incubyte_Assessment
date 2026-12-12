@@ -227,4 +227,19 @@ describe('AdminPage', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(message);
     expect(button.disabled).toBe(false);
   });
+
+  it.each([
+    ['nothing', ''],
+    ['zero', '0'],
+  ])('should not add seats when the admin enters %s', async (_case, seats) => {
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    render(<AdminPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Add seats to Jazz Night' }));
+    if (seats) await userEvent.type(screen.getByLabelText('Seats to add'), seats);
+    fetchMock.mockResolvedValue(Response.json([event]));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add seats' }));
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
