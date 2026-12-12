@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Auditorium } from '../components/Auditorium';
+import { Curtain } from '../components/Curtain';
 import { type EventInfo, EventTicket } from '../components/EventTicket';
 import { api } from '../lib/api';
+
+// The next event gets the full width, and so does a last ticket that would sit alone in its row.
+const ticketGrid =
+  'grid gap-5 lg:grid-cols-2 lg:gap-6 lg:[&>li:first-child]:col-span-2 lg:[&>li:last-child:nth-child(even)]:col-span-2';
 
 export function EventsPage() {
   const [events, setEvents] = useState<EventInfo[]>();
@@ -16,18 +22,71 @@ export function EventsPage() {
 
   useEffect(loadEvents, []);
 
+  return (
+    <main className="overflow-x-clip pb-20">
+      <header className="relative grid h-[min(26rem,62dvh)] content-center justify-items-center bg-radial-[at_50%_0%] from-[#4a0711] to-house to-75% px-6 text-center">
+        <Curtain className="absolute top-0 left-0 h-[34rem] w-[clamp(5rem,24vw,22rem)]" />
+        <Curtain className="absolute top-0 right-0 h-[34rem] w-[clamp(5rem,24vw,22rem)] -scale-x-100" />
+        <p className="relative font-poster text-3xl uppercase">Matinee Row</p>
+        <h1 className="relative mt-2 font-poster text-8xl leading-[0.9] uppercase md:text-[10rem]">What&rsquo;s on</h1>
+        <p className="relative mt-4 max-w-56 text-pretty text-lamp sm:max-w-none">Pick a show and book your seat.</p>
+      </header>
+
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <EventList events={events} error={error} onRetry={loadEvents} />
+      </div>
+    </main>
+  );
+}
+
+type EventListProps = { events: EventInfo[] | undefined; error: string; onRetry: () => void };
+
+function EventList({ events, error, onRetry }: EventListProps) {
   if (error) {
     return (
-      <>
-        <p role="alert">{error}</p>
-        <button type="button" onClick={loadEvents}>
+      <div className="py-12 text-center">
+        <p role="alert" className="text-lg text-red-300">
+          {error}
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-6 h-11 bg-velvet px-6 font-semibold transition-colors hover:bg-velvet-deep active:translate-y-px"
+        >
           Try again
         </button>
-      </>
+      </div>
     );
   }
-  if (!events) return <p role="status">Loading events</p>;
-  if (events.length === 0) return <h2>No upcoming events</h2>;
 
-  return events.map((event) => <EventTicket key={event.id} event={event} />);
+  if (!events) {
+    return (
+      <div role="status" className={ticketGrid}>
+        <span className="sr-only">Loading events</span>
+        {[0, 1, 2].map((stub) => (
+          <div key={stub} className="ticket-paper h-80 bg-aisle first-of-type:lg:col-span-2 motion-safe:animate-pulse sm:h-64" />
+        ))}
+      </div>
+    );
+  }
+
+  if (events.length === 0) {
+    return (
+      <div className="text-center">
+        <h2 className="font-poster text-5xl uppercase">No upcoming events</h2>
+        <p className="mt-3 text-dust">The house is empty for now. New shows appear here when they go on sale.</p>
+        <Auditorium rolling={false} className="mx-auto mt-2 aspect-square w-full max-w-md mask-x-from-85% mask-b-from-80%" />
+      </div>
+    );
+  }
+
+  return (
+    <ul className={ticketGrid}>
+      {events.map((event) => (
+        <li key={event.id} className="@container">
+          <EventTicket event={event} />
+        </li>
+      ))}
+    </ul>
+  );
 }

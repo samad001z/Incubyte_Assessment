@@ -16,6 +16,9 @@
   --color-lamp: #f4ecdc; /* projector light: primary text */
   --color-velvet: #c4122f; /* curtain red: actions only */
   --color-velvet-deep: #a50e27;
+  --color-ticket: #f0b232; /* ticket paper only */
+  --color-ticket-spent: #b39c6c; /* sold out or started */
+  --color-ink: #4a0b13; /* print on ticket paper */
 }
 
 @layer base {
@@ -30,5 +33,30 @@
   :focus-visible {
     outline: 2px solid var(--color-lamp);
     outline-offset: 3px;
+  }
+}
+
+/* Punched notches on the tear line and perforated outer edges, cut out of the element itself. */
+@utility ticket-paper {
+  --stub-height: 9rem;
+  --stub-width: 12.5rem;
+  --notch: 0.7rem;
+  --hole: 0.25rem;
+  --tear: calc(100% - var(--stub-height));
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--tear), #0000 96%, #000),
+    radial-gradient(circle var(--notch) at 100% var(--tear), #0000 96%, #000),
+    radial-gradient(circle var(--hole) at 50% 0, #0000 90%, #000) 0 0 / 0.95rem 100% round,
+    radial-gradient(circle var(--hole) at 50% 100%, #0000 90%, #000) 0 0 / 0.95rem 100% round;
+  mask-composite: intersect;
+
+  @variant sm {
+    --tear: calc(100% - var(--stub-width));
+    mask:
+      radial-gradient(circle var(--notch) at var(--tear) 0, #0000 96%, #000),
+      radial-gradient(circle var(--notch) at var(--tear) 100%, #0000 96%, #000),
+      radial-gradient(circle var(--hole) at 0 50%, #0000 90%, #000) 0 0 / 100% 0.95rem round,
+      radial-gradient(circle var(--hole) at 100% 50%, #0000 90%, #000) 0 0 / 100% 0.95rem round;
+    mask-composite: intersect;
   }
 }
