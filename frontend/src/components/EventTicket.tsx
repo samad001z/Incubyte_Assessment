@@ -16,8 +16,11 @@ export function EventTicket({ event }: { event: EventInfo }) {
   const blockedReason = event.seatsAvailable > 0 ? 'Started' : 'Sold out';
 
   return (
-    <button type="button" disabled={!bookable}>
-      {bookable ? 'Book' : blockedReason}
-    </button>
+    <article>
+      <h2>{event.name}</h2>
+      <button type="button" disabled={!bookable}>
+        {bookable ? 'Book' : blockedReason}
+      </button>
+    </article>
   );
 }
