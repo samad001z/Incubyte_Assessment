@@ -10,6 +10,7 @@ export function LoginPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const credentials = Object.fromEntries(new FormData(event.currentTarget));
+    setError('');
     setPending(true);
     try {
       const { token } = await api<{ token: string }>('/auth/login', { method: 'POST', body: credentials });
