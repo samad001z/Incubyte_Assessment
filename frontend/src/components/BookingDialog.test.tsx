@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BookingDialog } from './BookingDialog';
 
 const jazzNight = {
@@ -18,9 +18,22 @@ function button(name: string) {
   return screen.getByRole<HTMLButtonElement>('button', { name });
 }
 
+const fetchMock = vi.fn<typeof fetch>();
+const onBooked = vi.fn();
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  fetchMock.mockReset();
+  onBooked.mockReset();
+});
+
 describe('BookingDialog', () => {
   it('should update the total as tickets are added and removed', async () => {
-    render(<BookingDialog event={jazzNight} />);
+    render(<BookingDialog event={jazzNight} onBooked={onBooked} />);
     expect(screen.getByLabelText('Tickets').textContent).toBe('1');
     expect(screen.getByLabelText('Total').textContent).toBe('₹199.50');
 
@@ -33,7 +46,7 @@ describe('BookingDialog', () => {
   });
 
   it('should keep the count between one and the seats available', async () => {
-    render(<BookingDialog event={jazzNight} />);
+    render(<BookingDialog event={jazzNight} onBooked={onBooked} />);
     expect(button('Remove a ticket').disabled).toBe(true);
 
     await userEvent.click(button('Add a ticket'));
@@ -42,5 +55,24 @@ describe('BookingDialog', () => {
     expect(screen.getByLabelText('Tickets').textContent).toBe('3');
     expect(button('Add a ticket').disabled).toBe(true);
     expect(button('Remove a ticket').disabled).toBe(false);
+  });
+
+  it('should book the chosen tickets and show the booked ticket', async () => {
+    fetchMock.mockResolvedValue(Response.json({ id: 42, tickets: 2, totalPrice: 399 }, { status: 201 }));
+    render(<BookingDialog event={jazzNight} onBooked={onBooked} />);
+
+    await userEvent.click(button('Add a ticket'));
+    await userEvent.click(button('Confirm booking'));
+
+    await screen.findByRole('heading', { name: 'You’re booked' });
+    expect(screen.getByText('Booking 42')).toBeTruthy();
+    expect(screen.getByText('2 tickets')).toBeTruthy();
+    expect(screen.getByText('₹399')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Confirm booking' })).toBeNull();
+    expect(onBooked).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.lastCall!;
+    expect(url).toBe('/api/events/7/book');
+    expect(init?.method).toBe('POST');
+    expect(init?.body).toBe('{"tickets":2}');
   });
 });
