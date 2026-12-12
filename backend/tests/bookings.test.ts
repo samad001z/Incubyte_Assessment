@@ -212,4 +212,16 @@ describe('Bookings: POST /api/bookings/:id/cancel', () => {
     expect(saved.status).toBe('CONFIRMED');
     expect(await getAvailableSeats(event.id)).toEqual(before);
   });
+
+  it('should prevent cancelling an already cancelled booking', async () => {
+    const { token, event } = await setupBooking();
+    const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+    await cancelBooking(token, booking.id).expect(200);
+    const afterFirst = await getAvailableSeats(event.id);
+
+    const response = await cancelBooking(token, booking.id).expect(400);
+
+    expect(response.body).toEqual({ error: 'Booking is already cancelled' });
+    expect(await getAvailableSeats(event.id)).toEqual(afterFirst);
+  });
 });
