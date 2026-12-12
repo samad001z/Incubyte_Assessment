@@ -65,4 +65,15 @@ describe('LoginPage', () => {
     await screen.findByRole('alert');
     expect(button.disabled).toBe(false);
   });
+
+  it('should clear the previous error when trying again', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: 'Invalid credentials' }, { status: 401 }));
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+
+    await submitLogin();
+    await screen.findByRole('alert');
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });
