@@ -3,6 +3,7 @@ import { verify } from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app';
 import { db } from './database';
+import { createTestUser } from './helpers/auth';
 
 const name = 'Asha Rao';
 const email = 'asha@example.com';
@@ -65,6 +66,26 @@ describe('Auth: POST /api/auth/register', () => {
 
     expect(await db.user.count()).toBe(0);
     expect(response.status).toBe(400);
+  });
+});
+
+describe('Auth: GET /api/auth/me', () => {
+  it('should return the logged-in user', async () => {
+    await createTestUser('Other User', 'other@example.com');
+    const { user, token } = await createTestUser(name, email, 'ADMIN');
+
+    const response = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(response.body).toEqual({ id: user.id, name, email, role: user.role });
+    expect(response.body).not.toHaveProperty('passwordHash');
+  });
+
+  it('should reject requests without a token', async () => {
+    const response = await request(app).get('/api/auth/me').expect(401);
+    expect(response.body.error).toMatch(/\S/);
   });
 });
 
