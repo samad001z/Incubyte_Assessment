@@ -33,9 +33,15 @@ export function listUserBookings(userId: number) {
 
 export function cancelBooking(userId: number, id: number) {
   return db.$transaction(async (tx) => {
-    const booking = await tx.booking.findUniqueOrThrow({ where: { id } });
+    const { event, ...booking } = await tx.booking.findUniqueOrThrow({
+      where: { id },
+      include: { event: { select: { date: true } } },
+    });
     if (booking.userId !== userId) {
       throw new AppError(403, 'You can only cancel your own bookings');
+    }
+    if (event.date <= new Date()) {
+      throw new AppError(400, 'Cannot cancel after the event has started');
     }
     const { count } = await tx.booking.updateMany({
       where: { id, status: 'CONFIRMED' },
