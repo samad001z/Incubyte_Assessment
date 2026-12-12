@@ -16,31 +16,37 @@ You need Node 24 (the version used to build and test it) and npm.
 
 ### 1. Backend
 
+From the repository root, install dependencies and create a local configuration file. Skip the copy if you already have a `backend/.env` file.
+
 ```sh
 cd backend
 npm install
 cp .env.example .env
 ```
 
-Open `backend/.env` and fill in the blank values:
+Configure `backend/.env` using the table below. Keep credentials in this ignored file and out of the frontend.
 
 | Variable | What to enter |
 | --- | --- |
-| `DATABASE_URL` | Keep the value that is there |
-| `JWT_SECRET` | Any long random string |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The admin account you want to log in with |
+| `DATABASE_URL` | Keep `"file:./dev.db"` for local development |
+| `JWT_SECRET` | A long, random secret for signing login tokens |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The admin account to create with `npm run seed` |
+| `OPENWEBNINJA_API_KEY` | Optional. Leave blank unless you want to import events by city |
 
-Create the database, add the admin account and start the API on `http://localhost:3000`:
+Initialize SQLite, apply the schema, seed the admin and start the API on [localhost:3000](http://localhost:3000/api/health).
 
 ```sh
+npm run db:setup
 npx prisma db push
 npm run seed
 npm run dev
 ```
 
+The database persists across restarts. Running `npm run seed` again updates the account matching `ADMIN_EMAIL`, including its name, password hash and admin role. Use a dedicated admin email.
+
 ### 2. Frontend
 
-In a second terminal:
+Open a second terminal at the repository root.
 
 ```sh
 cd frontend
@@ -48,17 +54,29 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite passes `/api` requests on to the backend.
+Open [Matinee Row](http://localhost:5173). Vite forwards `/api` requests to the backend. On subsequent starts, run `npm run dev` in each directory.
 
 ### 3. Try it
 
-A new database has no events. Log in with the admin account, which opens the admin page, and add one. Then log out, create a customer account and book it.
+A new database starts with no events. [Log in](http://localhost:5173/login) with the seeded admin credentials to open the [admin dashboard](http://localhost:5173/admin). Add an upcoming event there or use the optional import below. Then log out, [create a customer account](http://localhost:5173/signup) and book tickets. Open [My bookings](http://localhost:5173/bookings) to try cancellation.
 
-The navigation has no admin link. An admin gets back to their page by opening `/admin` or logging in again.
+### Optional: Import events by city
+
+Set `OPENWEBNINJA_API_KEY` in `backend/.env` using a key from [OpenWeb Ninja](https://app.openwebninja.com/api/realtime-events-data/overview). From `backend/`, run the following command, replacing Hyderabad with your preferred city.
+
+```sh
+npm run seed:events -- Hyderabad
+```
+
+Refresh the event list after the command finishes. Each run makes one search request and saves upcoming listings with a source ID, name, venue and valid UTC start time. The importer uses the source category when available and falls back to `Other`.
+
+**Demo bookings only.** Each imported event starts at ₹499 per ticket with 50 available seats. These are local test values. Bookings do not reserve tickets with the organizer.
+
+The importer skips existing event codes, preserving local edits, bookings and remaining seats. It runs only on demand. The app and tests work without an API key.
 
 ## Run the tests
 
-Run the backend's `npx prisma db push` first, because it generates the Prisma client the tests need. The tests use their own database, `test.db`, and never touch your data.
+Complete the database setup above first. Jest resets the separate SQLite database `backend/prisma/test.db` before each run. Run each command block from the repository root.
 
 ```sh
 cd backend
@@ -145,7 +163,7 @@ Every route starts with `/api`. Send the token from login as `Authorization: Bea
 | Tool | What I used it for |
 | --- | --- |
 | Claude | The backend test plan, and most of the frontend: tests, code, design and browser checks |
-| ChatGPT (Codex) | Most of the backend, and the first frontend setup |
+| ChatGPT (Codex) | Most of the backend, the first frontend setup and the optional event importer |
 
 Commits made with AI name the tool in a `Co-authored-by` line. The Codex sessions are saved in [`prompts/codex`](prompts/codex).
 

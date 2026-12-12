@@ -8,6 +8,7 @@
     "start": "node dist/server.js",
     "test": "jest --runInBand",
     "seed": "tsx scripts/seed.ts",
+    "seed:events": "tsx scripts/seed-events.ts",
     "db:setup": "prisma generate && tsx scripts/init-db.ts"
   },
   "dependencies": {
