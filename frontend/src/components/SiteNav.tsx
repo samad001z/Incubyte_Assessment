@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router';
+import { endSession } from '../lib/session';
 
 const link = 'underline-offset-8 hover:underline aria-[current=page]:underline';
 
@@ -13,6 +14,9 @@ export function SiteNav() {
         <NavLink to="/bookings" className={link}>
           My bookings
         </NavLink>
+        <button type="button" onClick={endSession}>
+          Log out
+        </button>
       </div>
     </nav>
   );
