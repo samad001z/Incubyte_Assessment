@@ -71,4 +71,16 @@ describe('api', () => {
 
     await expect(api('/events/1', { method: 'DELETE' })).resolves.toBeUndefined();
   });
+
+  it('should end the session when the API rejects the token, but not on other errors', async () => {
+    localStorage.setItem('token', 'abc.def.ghi');
+
+    fetchMock.mockResolvedValue(Response.json({ error: 'Admin access required' }, { status: 403 }));
+    await expect(api('/events/1')).rejects.toThrow('Admin access required');
+    expect(localStorage.getItem('token')).toBe('abc.def.ghi');
+
+    fetchMock.mockResolvedValue(Response.json({ error: 'Invalid authentication token' }, { status: 401 }));
+    await expect(api('/events')).rejects.toThrow('Invalid authentication token');
+    expect(localStorage.getItem('token')).toBeNull();
+  });
 });
