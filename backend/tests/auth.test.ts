@@ -71,4 +71,15 @@ describe('Auth: POST /api/auth/login', () => {
     const claims = verify(token, process.env.JWT_SECRET!);
     expect(claims).toMatchObject({ sub: String(registered.body.id) });
   });
+
+  it('should reject login with a wrong password', async () => {
+    await registerValidUser();
+
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email, password: 'WrongPassword!42' })
+      .expect(401);
+
+    expect(response.body).not.toHaveProperty('token');
+  });
 });
