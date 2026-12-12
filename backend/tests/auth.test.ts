@@ -4,15 +4,19 @@ import app from '../src/app';
 import { db } from './database';
 
 describe('Auth: POST /api/auth/register', () => {
-  it('should register a new user with valid details', async () => {
-    const name = 'Asha Rao';
-    const email = 'asha@example.com';
-    const password = 'TicketPass!42';
+  const name = 'Asha Rao';
+  const email = 'asha@example.com';
+  const password = 'TicketPass!42';
 
-    const response = await request(app)
+  function registerValidUser() {
+    return request(app)
       .post('/api/auth/register')
       .send({ name, email, password })
       .expect(201);
+  }
+
+  it('should register a new user with valid details', async () => {
+    const response = await registerValidUser();
 
     expect(response.body).toMatchObject({
       id: expect.anything(),
@@ -31,12 +35,7 @@ describe('Auth: POST /api/auth/register', () => {
   });
 
   it('should reject registration if email is already in use', async () => {
-    const email = 'asha@example.com';
-
-    await request(app)
-      .post('/api/auth/register')
-      .send({ name: 'Asha Rao', email, password: 'TicketPass!42' })
-      .expect(201);
+    await registerValidUser();
 
     await request(app)
       .post('/api/auth/register')
