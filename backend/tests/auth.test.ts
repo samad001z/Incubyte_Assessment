@@ -82,4 +82,13 @@ describe('Auth: POST /api/auth/login', () => {
 
     expect(response.body).not.toHaveProperty('token');
   });
+
+  it('should reject login for an email that does not exist', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'unknown@example.com', password })
+      .expect(401);
+
+    expect(response.body).not.toHaveProperty('token');
+  });
 });
