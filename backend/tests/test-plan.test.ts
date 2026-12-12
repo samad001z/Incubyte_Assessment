@@ -4,7 +4,6 @@
 
 describe('Event Ticket Booking System', () => {
   describe('Bookings: POST /api/bookings/:id/cancel', () => {
-    it.todo('should prevent cancellation if the event has already started');
     it.todo('should prevent cancelling an already cancelled booking');
     it.todo('should return 404 when cancelling a non-existent booking');
   });
