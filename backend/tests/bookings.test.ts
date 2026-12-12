@@ -181,4 +181,18 @@ describe('Bookings: POST /api/bookings/:id/cancel', () => {
     const after = await getAvailableSeats(event.id);
     expect(after.seatsAvailable).toBe(before.seatsAvailable + booking.tickets);
   });
+
+  it('should prevent a user from cancelling another user\'s booking', async () => {
+    const { token, event } = await setupBooking();
+    const { body: booking } = await bookTickets(token, event.id, 2).expect(201);
+    const otherToken = await createUserToken();
+    const before = await getAvailableSeats(event.id);
+
+    const response = await cancelBooking(otherToken, booking.id).expect(403);
+
+    expect(response.body.error).toMatch(/\S/);
+    const saved = await db.booking.findUniqueOrThrow({ where: { id: booking.id } });
+    expect(saved.status).toBe('CONFIRMED');
+    expect(await getAvailableSeats(event.id)).toEqual(before);
+  });
 });
