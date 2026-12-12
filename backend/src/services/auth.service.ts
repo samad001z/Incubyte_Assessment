@@ -39,7 +39,7 @@ export async function registerUser({ name, email, password }: RegistrationDetail
 export async function loginUser(email: string, password: string) {
   const user = await db.user.findUniqueOrThrow({ where: { email } });
   if (!(await compare(password, user.passwordHash))) {
-    throw new Error('Invalid credentials');
+    throw new AppError(401, 'Invalid credentials');
   }
 
   return sign({ sub: String(user.id) }, process.env.JWT_SECRET!);
