@@ -67,4 +67,24 @@ describe('BookingsPage', () => {
     await screen.findByRole('heading', { name: 'Jazz Night' });
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('should cancel a booking only after the user confirms', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([booking]));
+    fetchMock.mockResolvedValueOnce(Response.json({ id: 42, tickets: 2, totalPrice: 399, status: 'CANCELLED' }));
+    renderBookingsPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel booking' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel booking' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, cancel' }));
+
+    await screen.findByText('Cancelled');
+    expect(screen.getByRole('heading', { name: 'Jazz Night' })).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+    const [url, init] = fetchMock.mock.lastCall!;
+    expect(url).toBe('/api/bookings/42/cancel');
+    expect(init?.method).toBe('POST');
+  });
 });
