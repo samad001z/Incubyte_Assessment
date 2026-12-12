@@ -3,6 +3,35 @@ import request from 'supertest';
 import app from '../src/app';
 import { db } from './database';
 
+function createToken(userId: number) {
+  return sign({ sub: String(userId) }, process.env.JWT_SECRET!);
+}
+
+async function createAdminToken() {
+  const admin = await db.user.create({
+    data: {
+      name: 'Event Admin',
+      email: 'admin@example.com',
+      passwordHash: 'unused',
+      role: 'ADMIN',
+    },
+  });
+  return createToken(admin.id);
+}
+
+function daysFromNow(days: number) {
+  const dayMs = 24 * 60 * 60 * 1000;
+  return new Date(Date.now() + days * dayMs).toISOString();
+}
+
+function eventFixture(name: string, days: number) {
+  return { name, date: daysFromNow(days) };
+}
+
+function fetchEvents(token: string) {
+  return request(app).get('/api/events').set('Authorization', `Bearer ${token}`);
+}
+
 describe('Events: GET /api/events', () => {
   it('should reject fetching events without a token', async () => {
     const response = await request(app).get('/api/events').expect(401);
@@ -13,29 +42,21 @@ describe('Events: GET /api/events', () => {
   it('should reject fetching events with an invalid token', async () => {
     const token = sign({ sub: '1' }, 'wrong-signing-key');
 
-    const response = await request(app)
-      .get('/api/events')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(401);
+    const response = await fetchEvents(token).expect(401);
 
     expect(response.body.error).toMatch(/\S/);
   });
 
   it('should return a list of all upcoming events', async () => {
-    const token = sign({ sub: '1' }, process.env.JWT_SECRET!);
-    const fetchEvents = () =>
-      request(app).get('/api/events').set('Authorization', `Bearer ${token}`);
+    const token = createToken(1);
 
-    await fetchEvents().expect(200, []);
+    await fetchEvents(token).expect(200, []);
 
-    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    await db.$executeRaw`
-      INSERT INTO "Event" ("name", "date")
-      VALUES ('Jazz Night', ${tomorrow}), ('Comedy Night', ${nextWeek})
-    `;
+    await db.event.createMany({
+      data: [eventFixture('Jazz Night', 1), eventFixture('Comedy Night', 7)],
+    });
 
-    const response = await fetchEvents().expect(200);
+    const response = await fetchEvents(token).expect(200);
     expect(response.body).toHaveLength(2);
     expect(response.body).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: 'Jazz Night' }),
@@ -44,20 +65,12 @@ describe('Events: GET /api/events', () => {
   });
 
   it('should not return events that have already passed', async () => {
-    const token = sign({ sub: '1' }, process.env.JWT_SECRET!);
-    const day = 24 * 60 * 60 * 1000;
-    const now = Date.now();
+    const token = createToken(1);
     await db.event.createMany({
-      data: [
-        { name: 'Past Concert', date: new Date(now - day) },
-        { name: 'Upcoming Concert', date: new Date(now + day) },
-      ],
+      data: [eventFixture('Past Concert', -1), eventFixture('Upcoming Concert', 1)],
     });
 
-    const response = await request(app)
-      .get('/api/events')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
+    const response = await fetchEvents(token).expect(200);
 
     expect(response.body).toEqual([
       expect.objectContaining({ name: 'Upcoming Concert' }),
@@ -67,20 +80,8 @@ describe('Events: GET /api/events', () => {
 
 describe('Events: POST /api/events (admin only)', () => {
   it('should allow admin to add a new event with a unique event code', async () => {
-    const admin = await db.user.create({
-      data: {
-        name: 'Event Admin',
-        email: 'admin@example.com',
-        passwordHash: 'unused',
-        role: 'ADMIN',
-      },
-    });
-    const token = sign({ sub: String(admin.id) }, process.env.JWT_SECRET!);
-    const event = {
-      eventCode: 'JAZZ-001',
-      name: 'Jazz Night',
-      date: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-    };
+    const token = await createAdminToken();
+    const event = { ...eventFixture('Jazz Night', 1), eventCode: 'JAZZ-001' };
 
     const response = await request(app)
       .post('/api/events')
