@@ -206,4 +206,25 @@ describe('AdminPage', () => {
     expect(url).toBe('/api/events/1');
     expect(options!.method).toBe('DELETE');
   });
+
+  it.each([
+    ['Delete Jazz Night', 'Delete event', 'Cannot delete an event that has bookings', 409],
+    ['Add seats to Jazz Night', 'Add seats', 'Event not found', 404],
+  ])('should block a second submit and show the API error after %s', async (open, submit, message, status) => {
+    fetchMock.mockResolvedValueOnce(Response.json([event]));
+    render(<AdminPage />);
+    await userEvent.click(await screen.findByRole('button', { name: open }));
+    const seats = screen.queryByLabelText('Seats to add');
+    if (seats) await userEvent.type(seats, '20');
+    let respond!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (respond = resolve)));
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: submit });
+
+    await userEvent.click(button);
+    expect(button.disabled).toBe(true);
+    respond(Response.json({ error: message }, { status }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+    expect(button.disabled).toBe(false);
+  });
 });
