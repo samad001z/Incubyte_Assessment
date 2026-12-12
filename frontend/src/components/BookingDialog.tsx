@@ -1,13 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
+import { api } from '../lib/api';
 import { type EventInfo, price } from './EventTicket';
 
-export function BookingDialog({ event }: { event: EventInfo }) {
+type Booking = { id: number; tickets: number; totalPrice: number };
+type BookingDialogProps = { event: EventInfo; onBooked: () => void };
+
+export function BookingDialog({ event, onBooked }: BookingDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tickets, setTickets] = useState(1);
+  const [booking, setBooking] = useState<Booking>();
 
   useEffect(() => {
     if (!dialog.current!.open) dialog.current!.showModal();
   }, []);
+
+  async function confirm() {
+    setBooking(await api<Booking>(`/events/${event.id}/book`, { method: 'POST', body: { tickets } }));
+    onBooked();
+  }
+
+  if (booking) {
+    return (
+      <dialog ref={dialog}>
+        <h2>You&rsquo;re booked</h2>
+        <p>Booking {booking.id}</p>
+        <p>
+          {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
+        </p>
+        <p>{price.format(booking.totalPrice)}</p>
+      </dialog>
+    );
+  }
 
   return (
     <dialog ref={dialog}>
@@ -26,6 +49,9 @@ export function BookingDialog({ event }: { event: EventInfo }) {
       </button>
       <label htmlFor="total">Total</label>
       <output id="total">{price.format(event.ticketPrice * tickets)}</output>
+      <button type="button" onClick={confirm}>
+        Confirm booking
+      </button>
     </dialog>
   );
 }
