@@ -54,4 +54,21 @@ describe('api', () => {
 
     await expect(api('/events')).rejects.toThrow('Something went wrong. Please try again.');
   });
+
+  it('should send the body as JSON with the given method', async () => {
+    fetchMock.mockResolvedValue(Response.json({ id: 7 }, { status: 201 }));
+
+    await api('/events/1/book', { method: 'POST', body: { tickets: 2 } });
+
+    const request = lastRequest();
+    expect(request.method).toBe('POST');
+    expect(request.headers.get('Content-Type')).toBe('application/json');
+    expect(request.body).toBe('{"tickets":2}');
+  });
+
+  it('should resolve without a value for a 204 response', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await expect(api('/events/1', { method: 'DELETE' })).resolves.toBeUndefined();
+  });
 });
