@@ -132,6 +132,25 @@ describe('Events: GET /api/events', () => {
 });
 
 describe('Events: GET /api/events/search', () => {
+  async function searchNames(query: Record<string, string | number>) {
+    const token = await createUserToken();
+    const response = await request(app)
+      .get('/api/events/search')
+      .set('Authorization', `Bearer ${token}`)
+      .query(query)
+      .expect(200);
+
+    return response.body.map((event: EventDetails) => event.name).sort();
+  }
+
+  it('should search events by venue', async () => {
+    await createTestEvent({ ...eventFixture('Jazz Night', 7), venue: 'City Auditorium' });
+    await createTestEvent({ ...eventFixture('Comedy Night', 7), venue: 'Grand Theatre' });
+    await createTestEvent({ ...eventFixture('Past Concert', -1), venue: 'City Auditorium' });
+
+    expect(await searchNames({ venue: 'city' })).toEqual(['Jazz Night']);
+  });
+
   it('should search events by name', async () => {
     const token = await createUserToken();
     const first = await createTestEvent(eventFixture('Jazz Night', 7));
