@@ -14,6 +14,7 @@ model User {
   passwordHash String
   role         String   @default("USER")
   createdAt    DateTime @default(now())
+  bookings     Booking[]
 }
 
 model Event {
@@ -25,4 +26,14 @@ model Event {
   date           DateTime
   ticketPrice    Float
   seatsAvailable Int
+  bookings       Booking[]
+}
+
+model Booking {
+  id      Int   @id @default(autoincrement())
+  userId  Int
+  eventId Int
+  tickets Int
+  user    User  @relation(fields: [userId], references: [id])
+  event   Event @relation(fields: [eventId], references: [id])
 }

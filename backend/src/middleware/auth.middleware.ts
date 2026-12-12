@@ -3,7 +3,13 @@ import { verify } from 'jsonwebtoken';
 import { AppError } from '../lib/AppError';
 import { db } from '../lib/prisma';
 
-export const requireAuth: RequestHandler = (req, res, next) => {
+declare module 'express-serve-static-core' {
+  interface Request {
+    userId?: number;
+  }
+}
+
+export const requireAuth: RequestHandler = (req, _res, next) => {
   const token = req.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
   if (!token) {
     throw new AppError(401, 'Authentication token required');
@@ -11,24 +17,20 @@ export const requireAuth: RequestHandler = (req, res, next) => {
 
   try {
     const claims = verify(token, process.env.JWT_SECRET!);
-    if (typeof claims !== 'string') {
-      res.locals.userId = Number(claims.sub);
-    }
+    req.userId = typeof claims === 'string' ? undefined : Number(claims.sub);
   } catch {
     throw new AppError(401, 'Invalid authentication token');
   }
 
+  if (!Number.isSafeInteger(req.userId)) {
+    throw new AppError(401, 'Invalid authentication token');
+  }
   next();
 };
 
-export const requireAdmin: RequestHandler = async (_req, res, next) => {
-  const userId = res.locals.userId;
-  if (!Number.isSafeInteger(userId)) {
-    throw new AppError(401, 'Invalid authentication token');
-  }
-
+export const requireAdmin: RequestHandler = async (req, _res, next) => {
   const user = await db.user.findUnique({
-    where: { id: userId },
+    where: { id: req.userId! },
     select: { role: true },
   });
   if (user?.role !== 'ADMIN') {
