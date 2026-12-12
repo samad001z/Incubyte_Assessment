@@ -316,4 +316,15 @@ describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
     const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
     expect(saved.seatsAvailable).toBe(event.seatsAvailable);
   });
+
+  it('should block a non-admin user from adding seats', async () => {
+    const token = await createUserToken();
+    const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+
+    const response = await addSeats(token, event.id, 50).expect(403);
+
+    expect(response.body.error).toMatch(/\S/);
+    const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(saved.seatsAvailable).toBe(event.seatsAvailable);
+  });
 });

@@ -12,7 +12,6 @@ describe('Event Ticket Booking System', () => {
   });
 
   describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
-    it.todo('should block a non-admin user from adding seats');
     it.todo('should return 404 when adding seats to a non-existent event');
   });
 
