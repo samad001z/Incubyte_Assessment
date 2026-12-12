@@ -1,6 +1,10 @@
 import { AppError } from '../lib/AppError';
 import { db } from '../lib/prisma';
-import { isRecordNotFoundError, isUniqueConstraintError } from '../lib/prismaErrors';
+import {
+  isForeignKeyConstraintError,
+  isRecordNotFoundError,
+  isUniqueConstraintError,
+} from '../lib/prismaErrors';
 import { type EventDetails, validateEventDetails } from '../validators/event.validator';
 
 function handleEventNotFound(error: unknown): void {
@@ -39,6 +43,9 @@ export async function deleteEvent(id: number) {
     return await db.event.delete({ where: { id } });
   } catch (error) {
     handleEventNotFound(error);
+    if (isForeignKeyConstraintError(error)) {
+      throw new AppError(409, 'Cannot delete an event that has bookings');
+    }
     throw error;
   }
 }
