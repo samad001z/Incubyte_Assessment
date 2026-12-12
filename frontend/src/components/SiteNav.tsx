@@ -6,11 +6,11 @@ import { endSession } from '../lib/session';
 const link = 'underline-offset-8 hover:underline aria-[current=page]:underline';
 
 export function SiteNav() {
-  const [user, setUser] = useState<{ name: string; role: string }>();
+  const [user, setUser] = useState<{ name: string }>();
 
   useEffect(() => {
-    // Without a profile the nav still works; it just shows no name or admin link.
-    api<{ name: string; role: string }>('/auth/me').then(setUser, () => {});
+    // Without a profile the nav still works; it just shows no name.
+    api<{ name: string }>('/auth/me').then(setUser, () => {});
   }, []);
 
   return (
@@ -25,11 +25,6 @@ export function SiteNav() {
         <NavLink to="/bookings" className={link}>
           My bookings
         </NavLink>
-        {user?.role === 'ADMIN' && (
-          <NavLink to="/admin" className={link}>
-            Admin
-          </NavLink>
-        )}
       </div>
 
       <div className="flex min-w-0 items-center gap-4 sm:border-l sm:border-rail sm:pl-8">
