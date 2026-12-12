@@ -42,4 +42,16 @@ describe('api', () => {
 
     expect(lastRequest().headers.has('Authorization')).toBe(false);
   });
+
+  it("should throw the backend's error message when a request fails", async () => {
+    fetchMock.mockResolvedValue(Response.json({ error: 'Not enough seats available' }, { status: 400 }));
+
+    await expect(api('/events/1/book')).rejects.toThrow('Not enough seats available');
+  });
+
+  it('should throw a readable message when a failed response is not JSON', async () => {
+    fetchMock.mockResolvedValue(new Response('', { status: 502 }));
+
+    await expect(api('/events')).rejects.toThrow('Something went wrong. Please try again.');
+  });
 });
