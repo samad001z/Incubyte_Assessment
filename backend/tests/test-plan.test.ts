@@ -4,7 +4,6 @@
 
 describe('Event Ticket Booking System', () => {
   describe('Auth: POST /api/auth/login', () => {
-    it.todo('should authenticate an existing user and return a JWT token');
     it.todo('should reject login with a wrong password');
     it.todo('should reject login for an email that does not exist');
   });

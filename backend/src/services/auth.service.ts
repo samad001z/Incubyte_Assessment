@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
-import { hash } from 'bcryptjs';
+import { compare, hash } from 'bcryptjs';
+import { sign } from 'jsonwebtoken';
 import { AppError } from '../lib/AppError';
 import { db } from '../lib/prisma';
 
@@ -33,4 +34,13 @@ export async function registerUser({ name, email, password }: RegistrationDetail
     }
     throw error;
   }
+}
+
+export async function loginUser(email: string, password: string) {
+  const user = await db.user.findUniqueOrThrow({ where: { email } });
+  if (!(await compare(password, user.passwordHash))) {
+    throw new Error('Invalid credentials');
+  }
+
+  return sign({ sub: String(user.id) }, process.env.JWT_SECRET!);
 }

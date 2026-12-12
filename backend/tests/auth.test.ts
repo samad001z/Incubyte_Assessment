@@ -1,20 +1,21 @@
 import { compare } from 'bcryptjs';
+import { verify } from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app';
 import { db } from './database';
 
+const name = 'Asha Rao';
+const email = 'asha@example.com';
+const password = 'TicketPass!42';
+
+function registerValidUser() {
+  return request(app)
+    .post('/api/auth/register')
+    .send({ name, email, password })
+    .expect(201);
+}
+
 describe('Auth: POST /api/auth/register', () => {
-  const name = 'Asha Rao';
-  const email = 'asha@example.com';
-  const password = 'TicketPass!42';
-
-  function registerValidUser() {
-    return request(app)
-      .post('/api/auth/register')
-      .send({ name, email, password })
-      .expect(201);
-  }
-
   it('should register a new user with valid details', async () => {
     const response = await registerValidUser();
 
@@ -53,5 +54,21 @@ describe('Auth: POST /api/auth/register', () => {
 
     expect(await db.user.count()).toBe(0);
     expect(response.status).toBe(400);
+  });
+});
+
+describe('Auth: POST /api/auth/login', () => {
+  it('should authenticate an existing user and return a JWT token', async () => {
+    const registered = await registerValidUser();
+
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email, password })
+      .expect(200);
+
+    const { token } = response.body;
+    expect(token).toEqual(expect.any(String));
+    const claims = verify(token, process.env.JWT_SECRET!);
+    expect(claims).toMatchObject({ sub: String(registered.body.id) });
   });
 });
