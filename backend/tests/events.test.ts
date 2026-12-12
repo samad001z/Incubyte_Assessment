@@ -253,3 +253,18 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
     expect(await db.event.findUnique({ where: { id: original.id } })).toEqual(original);
   });
 });
+
+describe('Events: DELETE /api/events/:id (admin only)', () => {
+  it('should allow admin to delete an event', async () => {
+    const token = await createAdminToken();
+    const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+    const other = await db.event.create({ data: eventFixture('Comedy Night', 14) });
+
+    await request(app)
+      .delete(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(204);
+
+    expect(await db.event.findMany()).toEqual([other]);
+  });
+});
