@@ -44,4 +44,14 @@ describe('Auth: POST /api/auth/register', () => {
 
     expect(await db.user.count({ where: { email } })).toBe(1);
   });
+
+  it.each([
+    { missing: 'email', body: { name, password } },
+    { missing: 'password', body: { name, email } },
+  ])('should reject registration with missing $missing', async ({ body }) => {
+    const response = await request(app).post('/api/auth/register').send(body);
+
+    expect(await db.user.count()).toBe(0);
+    expect(response.status).toBe(400);
+  });
 });

@@ -3,10 +3,6 @@
 // Jest shows these as "todo" until they are implemented.
 
 describe('Event Ticket Booking System', () => {
-  describe('Auth: POST /api/auth/register', () => {
-    it.todo('should reject registration with missing email or password');
-  });
-
   describe('Auth: POST /api/auth/login', () => {
     it.todo('should authenticate an existing user and return a JWT token');
     it.todo('should reject login with a wrong password');
