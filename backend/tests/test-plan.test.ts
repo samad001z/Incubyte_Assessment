@@ -1,9 +1,0 @@
-// Test plan for the Event Ticket Booking System.
-// Each it.todo becomes a real test, one at a time: red, green, refactor.
-// Jest shows these as "todo" until they are implemented.
-
-describe('Event Ticket Booking System', () => {
-  describe('Bookings: POST /api/bookings/:id/cancel', () => {
-    it.todo('should return 404 when cancelling a non-existent booking');
-  });
-});

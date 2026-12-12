@@ -224,4 +224,13 @@ describe('Bookings: POST /api/bookings/:id/cancel', () => {
     expect(response.body).toEqual({ error: 'Booking is already cancelled' });
     expect(await getAvailableSeats(event.id)).toEqual(afterFirst);
   });
+
+  it('should return 404 when cancelling a non-existent booking', async () => {
+    const token = await createUserToken();
+    const missingId = 1;
+
+    const response = await cancelBooking(token, missingId).expect(404);
+
+    expect(response.body).toEqual({ error: 'Booking not found' });
+  });
 });
