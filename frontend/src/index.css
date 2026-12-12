@@ -63,3 +63,26 @@
     radial-gradient(circle var(--hole) at 100% 50%, #0000 90%, #000) 0 0 / 100% 0.95rem round;
   mask-composite: intersect;
 }
+
+/* One half of a ticket that can tear. --corner-a and --corner-b place the notches on its torn edge. */
+@utility ticket-piece-tall {
+  --notch: 0.7rem;
+  --hole: 0.25rem;
+  mask:
+    radial-gradient(circle var(--notch) at var(--corner-a), #0000 96%, #000),
+    radial-gradient(circle var(--notch) at var(--corner-b), #0000 96%, #000),
+    radial-gradient(circle var(--hole) at 50% 0, #0000 90%, #000) 0 0 / 0.95rem 100% round,
+    radial-gradient(circle var(--hole) at 50% 100%, #0000 90%, #000) 0 0 / 0.95rem 100% round;
+  mask-composite: intersect;
+}
+
+@utility ticket-piece-wide {
+  --notch: 0.7rem;
+  --hole: 0.25rem;
+  mask:
+    radial-gradient(circle var(--notch) at var(--corner-a), #0000 96%, #000),
+    radial-gradient(circle var(--notch) at var(--corner-b), #0000 96%, #000),
+    radial-gradient(circle var(--hole) at 0 50%, #0000 90%, #000) 0 0 / 100% 0.95rem round,
+    radial-gradient(circle var(--hole) at 100% 50%, #0000 90%, #000) 0 0 / 100% 0.95rem round;
+  mask-composite: intersect;
+}
