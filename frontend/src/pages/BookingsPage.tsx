@@ -5,11 +5,25 @@ import { api } from '../lib/api';
 
 export function BookingsPage() {
   const [bookings, setBookings] = useState<BookingInfo[]>();
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    api<BookingInfo[]>('/bookings/me').then(setBookings);
-  }, []);
+  function loadBookings() {
+    setError('');
+    api<BookingInfo[]>('/bookings/me').then(setBookings, (failure: Error) => setError(failure.message));
+  }
 
+  useEffect(loadBookings, []);
+
+  if (error) {
+    return (
+      <>
+        <p role="alert">{error}</p>
+        <button type="button" onClick={loadBookings}>
+          Try again
+        </button>
+      </>
+    );
+  }
   if (!bookings) return <p role="status">Loading bookings</p>;
   if (bookings.length === 0) {
     return (
