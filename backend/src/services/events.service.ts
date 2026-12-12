@@ -3,6 +3,12 @@ import { db } from '../lib/prisma';
 import { isRecordNotFoundError, isUniqueConstraintError } from '../lib/prismaErrors';
 import { type EventDetails, validateEventDetails } from '../validators/event.validator';
 
+function handleEventNotFound(error: unknown): void {
+  if (isRecordNotFoundError(error)) {
+    throw new AppError(404, 'Event not found');
+  }
+}
+
 function handleEventCodeConflict(error: unknown): never {
   if (isUniqueConstraintError(error, 'eventCode')) {
     throw new AppError(409, 'Event code already in use');
@@ -23,9 +29,7 @@ export async function updateEvent(id: number, data: EventDetails) {
   try {
     return await db.event.update({ where: { id }, data });
   } catch (error) {
-    if (isRecordNotFoundError(error)) {
-      throw new AppError(404, 'Event not found');
-    }
+    handleEventNotFound(error);
     handleEventCodeConflict(error);
   }
 }
@@ -34,9 +38,7 @@ export async function deleteEvent(id: number) {
   try {
     return await db.event.delete({ where: { id } });
   } catch (error) {
-    if (isRecordNotFoundError(error)) {
-      throw new AppError(404, 'Event not found');
-    }
+    handleEventNotFound(error);
     throw error;
   }
 }

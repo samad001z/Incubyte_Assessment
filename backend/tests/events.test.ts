@@ -74,6 +74,13 @@ function deleteEvent(token: string, id: number) {
     .set('Authorization', `Bearer ${token}`);
 }
 
+function addSeats(token: string, id: number, seats: number) {
+  return request(app)
+    .post(`/api/events/${id}/add-seats`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ seats });
+}
+
 describe('Events: GET /api/events', () => {
   it('should reject fetching events without a token', async () => {
     const response = await request(app).get('/api/events').expect(401);
@@ -292,11 +299,7 @@ describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
     const token = await createAdminToken();
     const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
 
-    const response = await request(app)
-      .post(`/api/events/${event.id}/add-seats`)
-      .set('Authorization', `Bearer ${token}`)
-      .send({ seats: 50 })
-      .expect(200);
+    const response = await addSeats(token, event.id, 50).expect(200);
 
     const updated = { ...event, seatsAvailable: event.seatsAvailable + 50 };
     expect(response.body).toEqual({ ...updated, date: updated.date.toISOString() });
