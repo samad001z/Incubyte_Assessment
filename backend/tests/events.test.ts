@@ -286,3 +286,20 @@ describe('Events: DELETE /api/events/:id (admin only)', () => {
     expect(await db.event.findUnique({ where: { id: event.id } })).toEqual(event);
   });
 });
+
+describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
+  it('should allow admin to add seats to an event', async () => {
+    const token = await createAdminToken();
+    const event = await db.event.create({ data: eventFixture('Jazz Night', 7) });
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ seats: 50 })
+      .expect(200);
+
+    const updated = { ...event, seatsAvailable: event.seatsAvailable + 50 };
+    expect(response.body).toEqual({ ...updated, date: updated.date.toISOString() });
+    expect(await db.event.findUnique({ where: { id: event.id } })).toEqual(updated);
+  });
+});

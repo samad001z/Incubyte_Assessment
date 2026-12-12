@@ -12,9 +12,9 @@ describe('Event Ticket Booking System', () => {
   });
 
   describe('Events: POST /api/events/:id/add-seats (admin only)', () => {
-    it.todo('should allow admin to add seats to an event');
     it.todo('should reject adding zero or negative seats');
     it.todo('should block a non-admin user from adding seats');
+    it.todo('should return 404 when adding seats to a non-existent event');
   });
 
   describe('Bookings: POST /api/events/:id/book', () => {
