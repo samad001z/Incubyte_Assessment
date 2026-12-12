@@ -63,12 +63,15 @@ type EventFilters = {
   name?: string;
   venue?: string;
   category?: string;
+  from?: Date;
+  to?: Date;
 };
 
-export function listEvents({ name, venue, category }: EventFilters = {}) {
+export function listEvents({ name, venue, category, from, to }: EventFilters = {}) {
+  const now = new Date();
   return db.event.findMany({
     where: {
-      date: { gte: new Date() },
+      date: { gte: from && from > now ? from : now, lte: to },
       name: name ? { contains: name } : undefined,
       venue: venue ? { contains: venue } : undefined,
       category,
