@@ -10,6 +10,11 @@ import { api } from '../lib/api';
 const ticketGrid =
   'grid gap-5 lg:grid-cols-2 lg:gap-6 lg:[&>li:first-child]:col-span-2 lg:[&>li:last-child:nth-child(even)]:col-span-2';
 
+function resultText(count: number) {
+  if (count === 0) return 'No events match your search';
+  return count === 1 ? '1 event found' : `${count} events found`;
+}
+
 export function EventsPage() {
   const [events, setEvents] = useState<EventInfo[]>();
   const [error, setError] = useState('');
@@ -42,7 +47,15 @@ export function EventsPage() {
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <EventSearch categories={categories} onSearch={setQuery} />
-        <EventList events={events} error={error} onRetry={loadEvents} onBook={setSelected} />
+        {query && (
+          <div>
+            {events && !error && <p role="status">{resultText(events.length)}</p>}
+            <button type="reset" form="event-search">
+              Clear search
+            </button>
+          </div>
+        )}
+        <EventList events={events} searching={query !== ''} error={error} onRetry={loadEvents} onBook={setSelected} />
       </div>
 
       {selected && <BookingDialog event={selected} onBooked={loadEvents} onClose={() => setSelected(undefined)} />}
@@ -52,12 +65,13 @@ export function EventsPage() {
 
 type EventListProps = {
   events: EventInfo[] | undefined;
+  searching: boolean;
   error: string;
   onRetry: () => void;
   onBook: (event: EventInfo) => void;
 };
 
-function EventList({ events, error, onRetry, onBook }: EventListProps) {
+function EventList({ events, searching, error, onRetry, onBook }: EventListProps) {
   if (error) {
     return (
       <div className="py-12 text-center">
@@ -86,7 +100,7 @@ function EventList({ events, error, onRetry, onBook }: EventListProps) {
     );
   }
 
-  if (events.length === 0) {
+  if (events.length === 0 && !searching) {
     return (
       <div className="text-center">
         <h2 className="font-poster text-5xl uppercase">No upcoming events</h2>

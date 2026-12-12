@@ -19,7 +19,7 @@ export function EventSearch({ categories, onSearch }: EventSearchProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form id="event-search" onSubmit={handleSubmit} onReset={() => onSearch('')}>
       <Field label="Event name" name="name" type="search" />
       <button type="submit">Search</button>
       <Field label="Venue" name="venue" />
