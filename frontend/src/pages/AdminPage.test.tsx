@@ -111,4 +111,21 @@ describe('AdminPage', () => {
       seatsAvailable: 12,
     });
   });
+
+  it('should keep the form open with the API error and block a second submit', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([]));
+    render(<AdminPage />);
+    await fillInForm();
+    let respond!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (respond = resolve)));
+    const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save event' });
+
+    await userEvent.click(save);
+    expect(save.disabled).toBe(true);
+    respond(Response.json({ error: 'Event code already in use' }, { status: 409 }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Event code already in use');
+    expect(save.disabled).toBe(false);
+    expect(screen.getByLabelText<HTMLInputElement>('Event code').value).toBe('JAZZ-01');
+  });
 });
