@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useRef } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { Field } from './Field';
 
@@ -6,6 +6,8 @@ type EventFormDialogProps = { onSaved: () => void; onClose: () => void };
 
 export function EventFormDialog({ onSaved, onClose }: EventFormDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     if (!dialog.current!.open) dialog.current!.showModal();
@@ -14,17 +16,24 @@ export function EventFormDialog({ onSaved, onClose }: EventFormDialogProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const details = Object.fromEntries(new FormData(event.currentTarget));
-    await api('/events', {
-      method: 'POST',
-      body: {
-        ...details,
-        date: new Date(details.date as string).toISOString(),
-        ticketPrice: Number(details.ticketPrice),
-        seatsAvailable: Number(details.seatsAvailable),
-      },
-    });
-    onSaved();
-    dialog.current!.close();
+    setError('');
+    setPending(true);
+    try {
+      await api('/events', {
+        method: 'POST',
+        body: {
+          ...details,
+          date: new Date(details.date as string).toISOString(),
+          ticketPrice: Number(details.ticketPrice),
+          seatsAvailable: Number(details.seatsAvailable),
+        },
+      });
+      onSaved();
+      dialog.current!.close();
+    } catch (failure) {
+      setError((failure as Error).message);
+      setPending(false);
+    }
   }
 
   return (
@@ -38,7 +47,10 @@ export function EventFormDialog({ onSaved, onClose }: EventFormDialogProps) {
         <Field label="Date and time" name="date" type="datetime-local" required />
         <Field label="Ticket price" name="ticketPrice" type="number" step="0.01" required />
         <Field label="Seats" name="seatsAvailable" type="number" required />
-        <button type="submit">Save event</button>
+        {error && <p role="alert">{error}</p>}
+        <button type="submit" disabled={pending}>
+          {pending ? 'Saving' : 'Save event'}
+        </button>
       </form>
     </dialog>
   );
