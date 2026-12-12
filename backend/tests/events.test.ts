@@ -230,4 +230,26 @@ describe('Events: PUT /api/events/:id (admin only)', () => {
     expect(response.body).toEqual({ error: 'Event not found' });
     expect(await db.event.count()).toBe(0);
   });
+
+  it('should block a non-admin user from updating an event', async () => {
+    const user = await db.user.create({
+      data: {
+        name: 'Event Attendee',
+        email: 'attendee@example.com',
+        passwordHash: 'unused',
+        role: 'USER',
+      },
+    });
+    const token = createToken(user.id);
+    const details = eventFixture('Jazz Night', 7);
+    const original = await db.event.create({ data: details });
+
+    const response = await putEvent(token, original.id, {
+      ...details,
+      name: 'Unauthorized Update',
+    }).expect(403);
+
+    expect(response.body.error).toMatch(/\S/);
+    expect(await db.event.findUnique({ where: { id: original.id } })).toEqual(original);
+  });
 });

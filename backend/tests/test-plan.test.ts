@@ -11,10 +11,6 @@ describe('Event Ticket Booking System', () => {
     it.todo('should filter events by price range');
   });
 
-  describe('Events: PUT /api/events/:id (admin only)', () => {
-    it.todo('should block a non-admin user from updating an event');
-  });
-
   describe('Events: DELETE /api/events/:id (admin only)', () => {
     it.todo('should allow admin to delete an event');
     it.todo('should block a non-admin user from deleting an event');
