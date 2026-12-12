@@ -10,6 +10,7 @@ export function AdminPage() {
   }, []);
 
   if (!events) return <p role="status">Loading events</p>;
+  if (events.length === 0) return <p>No upcoming events</p>;
 
   return (
     <table>
