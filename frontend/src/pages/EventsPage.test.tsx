@@ -55,4 +55,12 @@ describe('EventsPage', () => {
     expect(screen.queryByRole('status')).toBeNull();
     expect(fetchMock.mock.lastCall![0]).toBe('/api/events');
   });
+
+  it('should say so when there are no upcoming events', async () => {
+    fetchMock.mockResolvedValue(Response.json([]));
+
+    renderEventsPage();
+
+    expect((await screen.findByRole('heading', { level: 2 })).textContent).toBe('No upcoming events');
+  });
 });
