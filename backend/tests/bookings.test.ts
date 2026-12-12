@@ -89,4 +89,19 @@ describe('Bookings: POST /api/events/:id/book', () => {
     const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
     expect(saved.seatsAvailable).toBe(event.seatsAvailable);
   });
+
+  it('should prevent booking an event whose date and time have passed', async () => {
+    const { token, event } = await setupBooking();
+    await db.event.update({
+      where: { id: event.id },
+      data: { date: new Date(Date.now() - 60_000) },
+    });
+
+    const response = await bookTickets(token, event.id, 2).expect(400);
+
+    expect(response.body.error).toMatch(/\S/);
+    expect(await db.booking.count()).toBe(0);
+    const saved = await db.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(saved.seatsAvailable).toBe(event.seatsAvailable);
+  });
 });
